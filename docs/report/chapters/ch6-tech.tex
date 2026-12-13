@@ -1,0 +1,61 @@
+\section{Công nghệ sử dụng}
+
+\subsection{Phát triển ứng dụng di động}
+\subsubsection{Ngôn ngữ và nền tảng}
+Ứng dụng được viết bằng \textbf{Kotlin} cho Android, nhắm \texttt{targetSdk} 37 và hỗ trợ từ Android 8.0 (\texttt{minSdk} 26). Nhóm ban đầu cân nhắc React Native (Expo) để làm nhanh, nhưng chọn Android native vì sản phẩm nộp dưới dạng tệp APK và cần dùng sâu các dịch vụ của hệ điều hành: báo thức chính xác, thông báo, TextToSpeech, nhận sự kiện khởi động lại máy.
+
+\begin{table}[H]
+\centering
+\caption{Công cụ và phiên bản}
+\label{tab:versions}
+\small
+\begin{tabularx}{\textwidth}{|p{4.4cm}|p{3cm}|L|}
+\hline
+\thead{Thành phần} & \thead{Phiên bản} & \thead{Vai trò}\\\hline
+Android Gradle Plugin & 9.4.1 & Build, Kotlin tích hợp sẵn, R8 thu gọn bản release\\\hline
+Gradle & 9.8.0 & Hệ thống build\\\hline
+Kotlin Compose plugin & 2.4.20 & Trình biên dịch Compose\\\hline
+Compose BOM (Material~3) & 2026.09.00 & Giao diện khai báo\\\hline
+Room + KSP & 2.8.5 / 2.3.12 & Cơ sở dữ liệu cục bộ, sinh mã DAO\\\hline
+Lifecycle ViewModel Compose & theo BOM & Trạng thái sống sót khi xoay màn hình\\\hline
+JUnit & 4 & Kiểm thử đơn vị\\\hline
+Supabase CLI & 3.6.0 & Chạy máy chủ cục bộ, migration, đẩy cấu hình lên cloud\\\hline
+\end{tabularx}
+\end{table}
+
+\subsubsection{Điều hướng và quản lý trạng thái}
+Toàn bộ điều hướng là một biến \texttt{screen} kiểu \texttt{sealed interface Screen} trong \texttt{HydraViewModel} (Today, History, Settings, Quantity, Supplement, Reminder, Sharing, Following, Remote, FamilyNote). Cách này đủ cho 11 màn hình, giữ được trạng thái khi xoay màn hình, xử lý nút Back bằng \texttt{BackHandler}, và mở thẳng một màn hình từ thông báo chỉ bằng cách gán \texttt{screen}. Dữ liệu ghi nhận được quan sát qua \texttt{Flow} của Room nên giao diện tự cập nhật sau mỗi lần ghi, sửa, xóa.
+
+\subsubsection{Chức năng thiết bị}
+\begin{itemize}
+  \item \textbf{TextToSpeech}~\cite{tts}: giọng \texttt{vi-VN}, tốc độ 0,9; câu được xếp hàng chờ khi bộ đọc chưa sẵn sàng; nếu máy thiếu gói tiếng Việt, ứng dụng hiện hướng dẫn thay vì im lặng. Số được đọc bằng chữ tiếng Việt (``bảy ly rưỡi nước'') do \texttt{Logic.kt} sinh ra.
+  \item \textbf{AlarmManager và thông báo}~\cite{alarms}: hai kênh thông báo riêng (\texttt{water\_reminder}, \texttt{family\_reminder}); quyền \texttt{POST\_NOTIFICATIONS}, \texttt{RECEIVE\_BOOT\_COMPLETED}, \texttt{USE\_EXACT\_ALARM}.
+  \item \textbf{Canvas Compose}: hình ly và hoạt ảnh được vẽ trực tiếp, không cần thư viện hoạt ảnh hay tệp Lottie.
+\end{itemize}
+
+\subsubsection{Đóng gói}
+Bản release bật R8 (thu gọn mã và tài nguyên), kích thước APK khoảng 1,3~MB. Địa chỉ máy chủ và khóa công khai được đưa vào \texttt{BuildConfig} từ \texttt{local.properties} (không commit). Bản debug được phép gọi HTTP để thử với máy chủ cục bộ; bản release chỉ cho HTTPS. Phiên bản nộp bài được ký bằng khóa debug để cài trực tiếp; trước khi đưa lên Google Play cần thay bằng keystore riêng.
+
+\subsection{Xử lý dữ liệu: máy chủ và cơ sở dữ liệu}
+\subsubsection{Supabase và mô hình Client -- BaaS}
+Supabase cung cấp PostgreSQL, xác thực và REST API tự sinh. Nhóm dùng:
+\begin{itemize}
+  \item \textbf{Đăng nhập ẩn danh}~\cite{supaanon}: lần đầu cần tới máy chủ, ứng dụng gọi \texttt{/auth/v1/signup} không kèm thông tin, nhận \texttt{access\_token} và \texttt{refresh\_token}. Mỗi thiết bị là một người dùng; người cao tuổi không phải nhớ email hay mật khẩu.
+  \item \textbf{Hàm RPC} (\texttt{/rest/v1/rpc/\{tên\}}) viết bằng PL/pgSQL thay vì truy vấn bảng trực tiếp, để đặt toàn bộ kiểm tra quyền ở một chỗ trên máy chủ.
+  \item \textbf{Migration có phiên bản} (\texttt{supabase/migrations}): cùng một bộ tệp SQL được dùng cho máy chủ cục bộ và cloud.
+\end{itemize}
+
+\subsubsection{PostgreSQL và SQLite}
+Dữ liệu chính nằm trong SQLite trên máy (qua Room). PostgreSQL chỉ giữ những gì cần cho người nhà: kết nối, cài đặt mục tiêu, bản sao nước từ lúc kết nối, lời nhắc. Thiết kế này cho phép ứng dụng chạy đầy đủ khi mất mạng, giảm dữ liệu cá nhân trên máy chủ và giữ chi phí trong gói miễn phí.
+
+\subsubsection{Bảo mật và quản lý dữ liệu}
+\begin{itemize}
+  \item RLS bật trên mọi bảng, không có policy; mọi truy cập qua RPC \texttt{SECURITY DEFINER} có \texttt{search\_path} cố định.
+  \item Mã ghép nối ngắn hạn, dùng một lần, giới hạn số lần thử để chống dò mã.
+  \item Token lưu trong SharedPreferences riêng, bị loại khỏi sao lưu đám mây của Android để không bị khôi phục sang máy khác.
+  \item Khóa \texttt{anon} được nhúng trong APK là khóa công khai theo thiết kế của Supabase; khóa \texttt{service\_role} và mật khẩu cơ sở dữ liệu không bao giờ nằm trong ứng dụng hay kho mã.
+\end{itemize}
+
+\subsection{Lý do không dùng dịch vụ push (FCM)}
+Firebase Cloud Messaging cho phép lời nhắc đến tức thì ngay cả khi ứng dụng đóng, nhưng đòi hỏi thêm một dự án Firebase, tệp cấu hình, thư viện Google Play Services và một hàm máy chủ gửi push. Với quy mô bài tập lớn, nhóm chọn cách \emph{kéo} (pull): ứng dụng hỏi máy chủ vài giây một lần khi đang mở và mỗi 5 phút khi đóng, sau đó tự đặt báo thức chính xác cho lời nhắc hẹn giờ. Lời nhắc hẹn giờ vẫn đến đúng phút; chỉ lời nhắc ``gửi ngay'' khi ứng dụng đang đóng có thể trễ vài phút. FCM được đưa vào hướng phát triển.
+\clearpage

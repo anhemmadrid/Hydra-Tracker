@@ -1,0 +1,58 @@
+\section{Giới thiệu đề tài}
+
+\subsection{Đặt vấn đề}
+Nước tham gia vào hầu hết các quá trình sinh lý của cơ thể: điều hòa thân nhiệt, tuần hoàn, đào thải và duy trì chức năng nhận thức. Ở người cao tuổi, cảm giác khát suy giảm rõ rệt theo tuổi tác. Các nghiên cứu về cân bằng nước cho thấy khi bị mất nước, người lớn tuổi cảm thấy ít khát hơn người trẻ dù nồng độ máu tăng tương đương, và vì vậy cũng uống ít hơn; cảm giác khát do đó không còn là chỉ dấu tin cậy về nhu cầu nước của nhóm này~\cite{umass}. Các tổng quan gần đây cũng ghi nhận tỉ lệ mất nước đáng kể ở người cao tuổi, cao hơn ở người sống tại cơ sở chăm sóc dài hạn hoặc có bệnh nền, cùng các yếu tố nguy cơ như dùng thuốc lợi tiểu, đi lại khó khăn hoặc chủ động uống ít vì sợ tiểu đêm~\cite{memphis}.
+
+Trong sinh hoạt gia đình ở Việt Nam, việc nhắc cha mẹ uống nước thường dựa vào con cháu ở gần. Khi con cái đi làm hoặc sống xa, người cao tuổi phải tự nhớ, và thường gặp ba khó khăn:
+\begin{itemize}
+  \item \textbf{Không nhớ đã uống chưa.} Họ khó nhớ mình đã uống ly gần nhất lúc nào, hôm nay đã uống bao nhiêu.
+  \item \textbf{Ứng dụng hiện có không dành cho họ.} Các ứng dụng uống nước phổ biến đo bằng mi-li-lít, chữ nhỏ, nhiều biểu đồ, thao tác vuốt hoặc nhiều bước, quảng cáo toàn màn hình và giao diện tiếng Anh.
+  \item \textbf{Người thân khó hỗ trợ từ xa.} Con cháu không biết cha mẹ đã uống đủ chưa và chỉ có thể gọi điện nhắc, dễ gây phiền và không đều đặn.
+\end{itemize}
+
+Ở giai đoạn đầu (Assignment~1), nhóm định hướng Hydra Tracker cho người trẻ và dân văn phòng với mục tiêu tính theo cân nặng, vòng tiến độ và chuỗi ngày. Sau khi khảo sát lại thị trường, nhóm nhận thấy phân khúc này đã có rất nhiều ứng dụng mạnh (mục~\ref{sec:survey}), trong khi người cao tuổi và gia đình của họ gần như chưa được phục vụ. Nhóm vì vậy chuyển hướng sản phẩm sang \textbf{người cao tuổi và người nhà}, giữ lại ý tưởng ghi nhận một chạm nhưng thiết kế lại toàn bộ trải nghiệm.
+
+\subsection{Giải pháp đề xuất}
+\textbf{Hydra Tracker} là ứng dụng Android giúp người cao tuổi \emph{biết khi nào nên uống nước, ghi lại một ly bằng một chạm và xem hoặc nghe lượng nước đã ghi trong ngày}, đồng thời cho phép người nhà theo dõi và gửi lời nhắc từ xa. Ứng dụng hướng tới hai nhóm người dùng:
+\begin{itemize}
+  \item \textbf{Người dùng chính (cha mẹ, ông bà):} ghi nước, sữa và thuốc bổ theo \emph{ly} thay vì mi-li-lít; nhìn mực nước trong hình ly to; nghe máy đọc tổng trong ngày bằng giọng tiếng Việt; nhận lời nhắc hằng ngày và lời nhắc từ con cháu.
+  \item \textbf{Người nhà (con cháu):} ghép nối với máy cha mẹ bằng mã 6 số, xem lịch sử nước kể từ khi kết nối, điều chỉnh mục tiêu khi được cho phép, gửi lời nhắc ngay hoặc hẹn giờ và biết lời nhắc đã được mở hay chưa.
+\end{itemize}
+
+Hình~\ref{fig:overview} minh họa ba màn hình tiêu biểu của sản phẩm.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.3\textwidth}\centering\includegraphics[width=\linewidth]{figures/today.jpg}\caption{Hôm nay}\end{subfigure}\hfill
+\begin{subfigure}{0.3\textwidth}\centering\includegraphics[width=\linewidth]{figures/goal.jpg}\caption{Đạt mục tiêu}\end{subfigure}\hfill
+\begin{subfigure}{0.3\textwidth}\centering\includegraphics[width=\linewidth]{figures/note.jpg}\caption{Lời nhắc từ người nhà}\end{subfigure}
+\caption{Giao diện thực tế của Hydra Tracker}
+\label{fig:overview}
+\end{figure}
+
+Sản phẩm được triển khai theo ba mốc, mỗi mốc là một phiên bản dùng được (Bảng~\ref{tab:milestones}).
+
+\begin{table}[H]
+\centering
+\caption{Các mốc phát triển của Hydra Tracker}
+\label{tab:milestones}
+\begin{tabularx}{\textwidth}{|c|p{3.6cm}|L|}
+\hline
+\thead{Mốc} & \thead{Tên} & \thead{Nội dung chính}\\\hline
+1 & Ghi nhận trên máy & Ghi nước, sữa, thuốc bổ theo ly; hình ly đầy dần; mục tiêu đổi qua lại ml $\leftrightarrow$ ly; hoàn tác; lịch sử sửa/xóa; giọng đọc tiếng Việt; lời nhắc hằng ngày. Dữ liệu lưu trên máy bằng Room, chạy không cần mạng.\\\hline
+2 & Chia sẻ với người nhà & Ghép nối bằng mã 6 số dùng một lần; cha mẹ chấp nhận hoặc từ chối; cấp quyền đổi mục tiêu; người nhà xem lịch sử nước. Máy chủ Supabase, đăng nhập ẩn danh theo thiết bị.\\\hline
+3 & Lời nhắc từ người nhà & Người nhà gửi lời nhắc ngay hoặc hẹn giờ; máy cha mẹ hiện thông báo, đọc to; bên gửi thấy trạng thái đã mở; cha mẹ có thể tắt lời nhắc hoặc ngừng chia sẻ.\\\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Cơ sở khoa học và nguyên tắc thiết kế}
+Thiết kế của Hydra Tracker dựa trên các nguyên tắc sau:
+\begin{itemize}
+  \item \textbf{Không dựa vào cảm giác khát.} Vì cảm giác khát suy giảm theo tuổi~\cite{umass}, ứng dụng chủ động nhắc theo giờ quen thuộc thay vì chờ người dùng tự mở.
+  \item \textbf{Đơn vị quen thuộc.} Người cao tuổi nghĩ theo ``ly'' chứ không theo ``ml''. Ứng dụng dùng ly mặc định 200~ml, mục tiêu mẫu 1.500~ml tương đương 7,5 ly, và luôn hiển thị song song cả hai đơn vị. Mục tiêu là tùy chọn và nên theo hướng dẫn của bác sĩ nếu có; ứng dụng không tự tính mục tiêu theo cân nặng.
+  \item \textbf{Dễ nhìn, dễ chạm, dễ nghe.} Tương phản chữ tối thiểu 4,5:1 theo WCAG~2.2~\cite{wcag}; nút chính cao từ 56~dp; không thao tác vuốt hay nhấn giữ; bố cục vẫn dùng được khi phóng to chữ hệ thống; có nhãn cho TalkBack~\cite{androida11y}; nút loa đọc tiếng Việt bằng TextToSpeech có sẵn trên máy~\cite{tts}.
+  \item \textbf{Phân biệt ``chưa ghi'' và ``chưa uống''.} Câu đọc to dùng cách diễn đạt ``Hôm nay chưa có lần uống nào được ghi'' để tránh khẳng định sai về hành vi.
+  \item \textbf{Riêng tư theo mặc định.} Dữ liệu ở trên máy; chỉ chia sẻ khi cha mẹ chấp nhận, chỉ chia sẻ nước (không chia sẻ sữa, thuốc bổ) và chỉ từ thời điểm kết nối.
+  \item \textbf{Hỗ trợ, không thay thế chuyên môn y tế.} Ứng dụng không chẩn đoán và không đưa ra khuyến nghị điều trị.
+\end{itemize}
+\clearpage

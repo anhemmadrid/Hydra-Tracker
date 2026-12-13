@@ -1,0 +1,76 @@
+% Báo cáo Bài tập lớn — Hydra Tracker. Biên dịch: tectonic main.tex (XeLaTeX).
+\documentclass[a4paper,11pt]{article}
+
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage[a4paper,left=2.5cm,right=2cm,top=2.6cm,bottom=2.4cm,headheight=34pt]{geometry}
+\usepackage{graphicx,xcolor,booktabs,longtable,tabularx,array,multirow,float,enumitem,amsmath,amssymb}
+\usepackage{caption,subcaption}
+\usepackage{fancyhdr,lastpage}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,shapes.multipart,arrows.meta,positioning,fit,calc,backgrounds}
+\usepackage[hidelinks]{hyperref}
+\usepackage{setspace}
+\setstretch{1.15}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=2pt,topsep=3pt}
+
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh sách hình vẽ}
+\renewcommand{\listtablename}{Danh sách bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\captionsetup{font=small,labelsep=colon}
+\captionsetup[table]{position=top}
+
+% Màu theo design system của app
+\definecolor{ink}{HTML}{142E34}
+\definecolor{action}{HTML}{075748}
+\definecolor{mint}{HTML}{DCECE2}
+\definecolor{water}{HTML}{91D6B6}
+\definecolor{paper}{HTML}{FAF8F1}
+\definecolor{blueS}{HTML}{DFECF1}
+\definecolor{ochre}{HTML}{F4E7D3}
+\definecolor{line}{HTML}{78928A}
+
+\newcommand{\coursename}{Báo cáo Bài tập lớn Phát triển Ứng dụng trên Thiết bị Di động (CO3043)}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\raisebox{-0.35\height}{\includegraphics[height=26pt]{figures/hcmut.png}}\hspace{6pt}%
+  \begin{tabular}[b]{@{}l@{}}\small\texttt{Trường Đại Học Bách Khoa - Đại học Quốc gia TP.HCM}\\
+  \small\texttt{Khoa Khoa Học và Kỹ Thuật Máy Tính}\end{tabular}}
+\fancyfoot[L]{\footnotesize\texttt{\coursename}}
+\fancyfoot[R]{\footnotesize\texttt{Trang \thepage/\pageref{LastPage}}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Bảng tiện dụng
+\setlength{\emergencystretch}{3em}\sloppy
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\thead}[1]{\textbf{#1}}
+
+\begin{document}
+
+\input{chapters/cover}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+\input{chapters/ch1-intro}
+\input{chapters/ch2-survey}
+\input{chapters/ch3-requirements}
+\input{chapters/ch4-design}
+\input{chapters/ch5-ui}
+\input{chapters/ch6-tech}
+\input{chapters/ch7-results}
+\input{chapters/references}
+
+\end{document}

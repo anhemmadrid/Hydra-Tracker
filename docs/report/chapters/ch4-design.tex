@@ -1,0 +1,375 @@
+\section{Thiết kế hệ thống (System Design)}
+
+\tikzset{
+  box/.style={draw=action,fill=mint!55,rounded corners=3pt,align=center,font=\footnotesize,inner sep=4pt,minimum height=0.8cm},
+  sbox/.style={draw=line,fill=blueS,rounded corners=3pt,align=center,font=\footnotesize,inner sep=4pt,minimum height=0.8cm},
+  obox/.style={draw=line,fill=ochre,rounded corners=3pt,align=center,font=\footnotesize,inner sep=4pt,minimum height=0.8cm},
+  arr/.style={-Stealth,thick,draw=ink},
+  act/.style={draw=action,fill=mint!55,rounded corners=8pt,align=center,font=\footnotesize,inner sep=4pt,minimum height=0.7cm,text width=4.4cm},
+  dec/.style={diamond,draw=action,fill=ochre,aspect=2.2,align=center,font=\scriptsize,inner sep=1pt},
+  startn/.style={circle,fill=ink,minimum size=0.35cm,inner sep=0},
+  endn/.style={circle,draw=ink,thick,fill=white,minimum size=0.45cm,inner sep=0,path picture={\fill[ink] (path picture bounding box.center) circle (0.12);}},
+}
+
+\subsection{Kiến trúc hệ thống}
+\subsubsection{Kiến trúc phân lớp của ứng dụng}
+Ứng dụng là một module Android viết bằng Kotlin, gồm một Activity duy nhất. Giao diện viết bằng Jetpack Compose~\cite{compose}; trạng thái màn hình là một kiểu \texttt{Screen} dạng sealed interface do \texttt{HydraViewModel} quản lý, nên không cần thư viện điều hướng. Hình~\ref{fig:arch} mô tả các lớp và hướng phụ thuộc.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.5cm]
+  \node[box,minimum width=13cm] (ui) {\textbf{Tầng giao diện} -- \texttt{MainActivity}, \texttt{ui/Screens.kt}, \texttt{ui/Components.kt}\\Hôm nay, Lịch sử, Cài đặt, Ghi số ly, Thuốc bổ, Lời nhắc, Chia sẻ, Theo dõi, Lịch sử người thân, Lời nhắc từ người nhà};
+  \node[box,minimum width=13cm,below=of ui] (vm) {\textbf{Tầng trạng thái} -- \texttt{HydraViewModel} (AndroidViewModel)\\Screen hiện tại, cài đặt, phản hồi, ghi/hoàn tác, làm mới định kỳ, hành động người nhà};
+  \node[obox,text width=3.6cm,below left=0.6cm and -4.3cm of vm] (logic) {\textbf{Logic.kt}\\Quy đổi ml $\leftrightarrow$ ly, tổng ngày, câu đọc tiếng Việt};
+  \node[sbox,text width=3.4cm,right=0.35cm of logic] (data) {\textbf{data/}\\Room \texttt{HydraDb}, \texttt{EntryDao}; \texttt{Prefs}};
+  \node[sbox,text width=3.0cm,right=0.35cm of data] (sys) {\textbf{Speech, Reminders}\\TextToSpeech, AlarmManager, thông báo};
+  \node[sbox,text width=2.6cm,right=0.35cm of sys] (fam) {\textbf{family/}\\\texttt{FamilyApi},\\\texttt{FamilyRemind-}\\\texttt{ers}};
+  \node[obox,text width=3.2cm,below=1.1cm of data] (sqlite) {SQLite \texttt{hydra.db}\\SharedPreferences};
+  \node[obox,text width=3.6cm,below=1.1cm of fam,xshift=-0.4cm] (supa) {\textbf{Supabase}\\Auth ẩn danh, PostgreSQL, RPC};
+  \draw[arr] (ui) -- (vm);
+  \draw[arr] (vm.south) ++(-4.5,0) -- (logic.north);
+  \draw[arr] (vm.south) ++(-0.6,0) -- (data.north);
+  \draw[arr] (vm.south) ++(2.5,0) -- (sys.north);
+  \draw[arr] (vm.south) ++(5.3,0) -- (fam.north);
+  \draw[arr] (data) -- (sqlite);
+  \draw[arr] (fam) -- node[right,font=\scriptsize]{HTTPS / JSON} (supa);
+  \draw[arr,dashed] (sys.south) -- ++(0,-0.4) -| ([xshift=-0.6cm]fam.south);
+\end{tikzpicture}
+\caption{Kiến trúc phân lớp của ứng dụng Android}
+\label{fig:arch}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Tầng giao diện} chỉ đọc trạng thái từ ViewModel và gọi hàm hành động; không truy cập cơ sở dữ liệu hay mạng.
+  \item \textbf{Tầng trạng thái} giữ \texttt{Screen}, \texttt{Settings}, \texttt{Feedback}, danh sách bản ghi hôm nay (Flow từ Room), ảnh chụp trạng thái người nhà; chịu trách nhiệm ghi/hoàn tác và vòng làm mới 2,5--10 giây khi app đang mở.
+  \item \textbf{Logic thuần} (\texttt{Logic.kt}) không phụ thuộc Android nên được kiểm thử bằng JUnit.
+  \item \textbf{Hạ tầng thiết bị}: Room~\cite{room} lưu bản ghi; SharedPreferences lưu cài đặt (\texttt{hydra}), phiên đăng nhập (\texttt{hydra\_auth}, loại khỏi sao lưu) và tập id lời nhắc; \texttt{Speech} bọc TextToSpeech tiếng Việt; \texttt{Reminders} và \texttt{FamilyReminders} lên lịch báo thức.
+  \item \textbf{Tầng người nhà} (\texttt{family/}) gọi REST/RPC của Supabase bằng \texttt{HttpURLConnection} và \texttt{org.json} có sẵn trong Android, không thêm thư viện mạng.
+\end{itemize}
+
+\subsubsection{Phân chia trách nhiệm giữa thiết bị và máy chủ}
+\begin{table}[H]
+\centering
+\caption{Phân chia trách nhiệm thiết bị -- máy chủ}
+\label{tab:split}
+\small
+\begin{tabularx}{\textwidth}{|p{3.6cm}|L|L|}
+\hline
+\thead{Nghiệp vụ} & \thead{Thiết bị} & \thead{Máy chủ (Supabase)}\\\hline
+Ghi nhận, lịch sử & Nguồn dữ liệu chính (Room); chạy khi mất mạng & Bản sao các bản ghi \emph{nước} để người nhà xem\\\hline
+Mục tiêu, dung tích ly & Lưu trong Prefs; gửi thay đổi chờ đồng bộ & Bản chính khi đang chia sẻ; kiểm tra quyền và xung đột\\\hline
+Ghép nối, quyền & Hiển thị và gửi thao tác & Sinh mã, kiểm tra hạn, giới hạn số lần thử, trạng thái kết nối\\\hline
+Lời nhắc người nhà & Lấy danh sách, đặt báo thức, hiện thông báo, đọc to & Lưu lời nhắc, giới hạn số lượng, hủy khi kết nối kết thúc\\\hline
+Lời nhắc hằng ngày & Hoàn toàn trên máy (AlarmManager) & --\\\hline
+\end{tabularx}
+\end{table}
+
+\subsubsection{Hai chế độ triển khai máy chủ}
+Cùng một bộ migration SQL chạy được ở hai môi trường, chọn bằng \texttt{supabase.url} và \texttt{supabase.anonKey} trong \texttt{local.properties} khi build:
+\begin{itemize}
+  \item \textbf{Phát triển:} Supabase chạy cục bộ bằng Docker (\texttt{npx supabase start}); bản debug được phép gọi HTTP trong mạng LAN.
+  \item \textbf{Sản phẩm:} project Supabase Cloud vùng Singapore (gói Free); bản release chỉ cho HTTPS. Một GitHub Action gửi truy vấn nhỏ 3 ngày một lần để project gói Free không bị tạm dừng sau 7 ngày không hoạt động~\cite{supapricing}.
+\end{itemize}
+
+\subsection{Activity Diagram}
+\subsubsection{Ghi nước và chúc mừng (UC01, UC03)}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.45cm]
+  \node[startn] (s) {};
+  \node[act,below=of s] (a1) {Chạm Nước trên Hôm nay};
+  \node[act,below=of a1] (a2) {Chọn 1 / 2 / 3 ly};
+  \node[act,below=of a2] (a3) {Chuyển về Hôm nay, lưu bản ghi (số ly, cupMl, thời điểm)};
+  \node[dec,below=of a3] (d1) {Vượt mục tiêu\\lần đầu hôm nay?};
+  \node[act,text width=3.6cm] (a4) at ($(d1)+(-3.4,-1.5)$) {Hiệu ứng ly đầy, ``Đã đạt mục tiêu''; lưu ngày chúc mừng};
+  \node[act,text width=3.6cm] (a5) at ($(d1)+(3.4,-1.5)$) {Cập nhật hình ly, ``Còn X ly''};
+  \node[act,below=2.4cm of d1] (a6) {Hiện ``Đã ghi N ly nước.'' + Hoàn tác; đọc xác nhận nếu bật giọng};
+  \node[dec,below=of a6] (d2) {Chạm\\Hoàn tác?};
+  \node[act,right=1.2cm of d2] (a7) {Xóa đúng bản ghi vừa tạo};
+  \node[endn,below=of d2] (e) {};
+  \draw[arr] (s)--(a1); \draw[arr] (a1)--(a2); \draw[arr] (a2)--(a3); \draw[arr] (a3)--(d1);
+  \draw[arr] (d1) -| node[pos=0.2,above,font=\scriptsize]{có} (a4); \draw[arr] (d1) -| node[pos=0.2,above,font=\scriptsize]{không} (a5);
+  \draw[arr] (a4) |- (a6); \draw[arr] (a5) |- (a6); \draw[arr] (a6)--(d2);
+  \draw[arr] (d2)--node[above,font=\scriptsize]{có}(a7); \draw[arr] (d2)--node[right,font=\scriptsize]{không}(e); \draw[arr] (a7) |- (e);
+\end{tikzpicture}
+\caption{Activity diagram -- ghi nước}
+\label{fig:act-log}
+\end{figure}
+
+\subsubsection{Ghép nối với người nhà (UC07--UC09)}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.42cm]
+  \node[font=\small\bfseries] at (-3.3,0.6) {Cha mẹ};
+  \node[font=\small\bfseries] at (3.3,0.6) {Người nhà};
+  \draw[line,dashed] (0,0.9)--(0,-11.2);
+  \node[startn] (s) at (-3.3,0) {};
+  \node[act,below=of s] (p1) {Cài đặt $\rightarrow$ Chia sẻ với người nhà $\rightarrow$ Tạo mã ghép nối};
+  \node[act,below=of p1] (p2) {Đọc mã 6 số cho người nhà (hạn 5 phút)};
+  \node[act,right=1.1cm of p2] (f1) {Cài đặt $\rightarrow$ Theo dõi người thân; nhập tên, tên gọi, mã};
+  \node[dec,below=of f1] (fd) {Mã hợp lệ?};
+  \node[act,below=0.6cm of fd] (f2) {Kết nối ``chờ duyệt''; hiện ``Đang chờ người thân chấp nhận''};
+  \node[act,right=-4.3cm of fd,yshift=0cm,xshift=5.3cm,text width=2.3cm] (fx) {Báo lỗi, thử lại (tối đa 5 lần / 5 phút)};
+  \node[act,below=2.6cm of p2] (p3) {Banner ``Có yêu cầu chia sẻ''; mở Chia sẻ};
+  \node[dec,below=of p3] (pd) {Chấp nhận?};
+  \node[act,text width=2.6cm] (p4) at ($(pd)+(-1.9,-1.6)$) {Kết nối ``đang hoạt động''; tùy chọn cho đổi mục tiêu};
+  \node[act,text width=2.0cm] (p5) at ($(pd)+(1.7,-1.6)$) {Kết nối ``bị từ chối''};
+  \node[act,below=4.6cm of f2] (f3) {Thấy ``Xem lịch sử nước''};
+  \node[endn,below=of f3] (e) {};
+  \draw[arr] (s)--(p1); \draw[arr] (p1)--(p2); \draw[arr,dashed] (p2)--(f1); \draw[arr] (f1)--(fd);
+  \draw[arr] (fd)--node[right,font=\scriptsize]{có}(f2); \draw[arr] (fd)--node[above,font=\scriptsize]{không}(fx);
+  \draw[arr,dashed] (f2.west) -- ++(-0.5,0) |- (p3.east);
+  \draw[arr] (p3)--(pd); \draw[arr] (pd) -| node[pos=0.2,above,font=\scriptsize]{có}(p4); \draw[arr] (pd) -| node[pos=0.2,above,font=\scriptsize]{không}(p5);
+  \draw[arr,dashed] (p4.south) |- (f3.west); \draw[arr] (f3)--(e);
+\end{tikzpicture}
+\caption{Activity diagram -- ghép nối cha mẹ và người nhà}
+\label{fig:act-pair}
+\end{figure}
+
+\subsubsection{Lời nhắc từ người nhà (UC12, UC13)}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.42cm]
+  \node[startn] (s) {};
+  \node[act,below=of s] (a1) {Người nhà chọn câu mẫu / tự nhập; để trống giờ hoặc nhập HHMM};
+  \node[act,below=of a1] (a2) {Máy chủ kiểm tra quyền, giới hạn; lưu lời nhắc ``đã hẹn''};
+  \node[act,below=of a2] (a3) {Máy cha mẹ lấy danh sách (app mở: vài giây; app đóng: 5 phút)};
+  \node[dec,below=of a3] (d1) {Đã đến giờ?};
+  \node[act,right=0.9cm of d1,text width=3.4cm] (a4) {Đặt báo thức chính xác tại giờ hẹn (trừ độ lệch đồng hồ)};
+  \node[act,below=of d1] (a5) {Hiện thông báo ``Lời nhắc từ \{tên\}'' + banner Hôm nay};
+  \node[act,below=of a5] (a6) {Cha mẹ mở lời nhắc: đọc to, ghi nước / sữa / thuốc bổ};
+  \node[act,below=of a6] (a7) {Lưu ``đã mở'' trên máy, gửi \texttt{open\_reminder} tới khi thành công};
+  \node[act,below=of a7] (a8) {Người nhà thấy ``Đã mở lúc HH:MM''};
+  \node[endn,below=of a8] (e) {};
+  \draw[arr] (s)--(a1); \draw[arr] (a1)--(a2); \draw[arr] (a2)--(a3); \draw[arr] (a3)--(d1);
+  \draw[arr] (d1)--node[above,font=\scriptsize]{chưa}(a4); \draw[arr] (a4) |- node[pos=0.25,right,font=\scriptsize]{đến giờ}(a5);
+  \draw[arr] (d1)--node[right,font=\scriptsize]{rồi}(a5); \draw[arr] (a5)--(a6); \draw[arr] (a6)--(a7); \draw[arr] (a7)--(a8); \draw[arr] (a8)--(e);
+\end{tikzpicture}
+\caption{Activity diagram -- lời nhắc từ người nhà}
+\label{fig:act-remind}
+\end{figure}
+
+\subsection{Sequence Diagram}
+\newcommand{\lifeline}[3]{\node[sbox,minimum width=2.3cm] (#1) at (#2,0) {#3}; \draw[line,dashed] (#1.south) -- ++(0,-\seqdepth);}
+\newcommand{\msg}[4][]{\draw[-Stealth,#1] (#2) -- node[above,font=\scriptsize,align=center]{#4} (#3);}
+
+\subsubsection{Ghép nối và chấp nhận (UC07--UC09)}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  \def\seqdepth{8.2}
+  \lifeline{P}{0}{App cha mẹ}
+  \lifeline{S}{4.4}{Supabase RPC}
+  \lifeline{F}{8.8}{App người nhà}
+  \msg{0,-1}{4.4,-1}{create\_invite()}
+  \msg[dashed]{4.4,-1.6}{0,-1.6}{\{code, expiry = now + 5 phút\}}
+  \msg[dotted]{0,-2.3}{8.8,-2.3}{đọc mã cho nhau (ngoài ứng dụng)}
+  \msg{8.8,-3.1}{4.4,-3.1}{redeem\_invite(code, contact, alias)}
+  \node[font=\scriptsize,align=left,fill=paper,draw=line] at (6.9,-3.9) {kiểm tra hạn, chưa dùng, \\ $\le$5 lần / 5 phút / thiết bị};
+  \msg[dashed]{4.4,-4.9}{8.8,-4.9}{\{id, state: pending\}}
+  \msg{0,-5.5}{4.4,-5.5}{family\_status() (làm mới định kỳ)}
+  \msg[dashed]{4.4,-6.0}{0,-6.0}{incoming: [pending]}
+  \msg{0,-6.8}{4.4,-6.8}{respond\_link(id, ``accept'')}
+  \msg[dashed]{4.4,-7.5}{8.8,-7.5}{following: [active] (ở lần làm mới kế tiếp)}
+\end{tikzpicture}
+\caption{Sequence diagram -- ghép nối}
+\label{fig:seq-pair}
+\end{figure}
+
+\subsubsection{Gửi lời nhắc và nhận trên máy cha mẹ (UC12, UC13)}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  \def\seqdepth{10.2}
+  \lifeline{F}{0}{App người nhà}
+  \lifeline{S}{3.6}{Supabase RPC}
+  \lifeline{P}{7.2}{App cha mẹ}
+  \lifeline{A}{10.6}{AlarmManager}
+  \msg{0,-1}{3.6,-1}{send\_reminder(link, msg, due)}
+  \msg[dashed]{3.6,-1.6}{0,-1.6}{\{id, due\}}
+  \msg{7.2,-2.4}{3.6,-2.4}{my\_reminders()}
+  \msg[dashed]{3.6,-3.0}{7.2,-3.0}{\{reminders, serverTime\}}
+  \node[font=\scriptsize,align=left,fill=paper,draw=line] at (9.0,-3.8) {skew = serverTime $-$ now};
+  \msg{7.2,-4.6}{10.6,-4.6}{setExactAndAllowWhileIdle(due $-$ skew)}
+  \msg[dashed]{10.6,-5.6}{7.2,-5.6}{đến giờ: FamilyReminderReceiver}
+  \node[font=\scriptsize,align=left,fill=paper,draw=line] at (9.0,-6.4) {hiện thông báo (một lần / id)};
+  \msg{7.2,-7.3}{3.6,-7.3}{open\_reminder(id) khi người dùng mở}
+  \msg{0,-8.3}{3.6,-8.3}{read\_history(link)}
+  \msg[dashed]{3.6,-8.9}{0,-8.9}{reminders[\,state = opened, opened = t\,]}
+\end{tikzpicture}
+\caption{Sequence diagram -- lời nhắc từ người nhà}
+\label{fig:seq-remind}
+\end{figure}
+
+\subsubsection{Đồng bộ nước và mục tiêu (làm mới định kỳ)}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  \def\seqdepth{8.0}
+  \lifeline{V}{0}{HydraViewModel}
+  \lifeline{R}{4.0}{Room / Prefs}
+  \lifeline{S}{8.4}{Supabase RPC}
+  \msg{0,-1}{8.4,-1}{family\_status()}
+  \msg[dashed]{8.4,-1.5}{0,-1.5}{\{goalMl, cupMl, incoming, following, serverTime\}}
+  \msg{0,-2.3}{8.4,-2.3}{set\_goal(ml, expected = serverGoalMl) nếu có mục tiêu chờ gửi}
+  \msg[dashed]{8.4,-2.8}{0,-2.8}{\{goalMl\} hoặc \{conflict: true\}}
+  \msg{0,-3.7}{4.0,-3.7}{đọc bản ghi nước 2 ngày gần nhất}
+  \node[font=\scriptsize,align=left,fill=paper,draw=line] at (2.0,-4.5) {so chữ ký; bỏ qua nếu không đổi};
+  \msg{0,-5.3}{8.4,-5.3}{sync\_water(entries)}
+  \node[font=\scriptsize,align=left,fill=paper,draw=line] at (6.2,-6.1) {kiểm tra kind, id, 1--3 ly; bỏ bản ghi \\ quá 60 giây trong tương lai};
+  \msg{0,-7.0}{8.4,-7.0}{read\_history(link) khi đang xem người thân}
+\end{tikzpicture}
+\caption{Sequence diagram -- đồng bộ định kỳ}
+\label{fig:seq-sync}
+\end{figure}
+
+\subsection{Thiết kế cơ sở dữ liệu (ERD)}
+\subsubsection{Dữ liệu trên thiết bị}
+\begin{table}[H]
+\centering
+\caption{Bảng \texttt{Entry} (Room, tệp \texttt{hydra.db})}
+\label{tab:room}
+\small
+\begin{tabularx}{\textwidth}{|p{2.4cm}|>{\raggedright\arraybackslash}p{3.4cm}|L|}
+\hline
+\thead{Cột} & \thead{Kiểu} & \thead{Ý nghĩa}\\\hline
+id & String (UUID), khóa chính & Định danh bản ghi; dùng lại làm id khi đồng bộ lên máy chủ\\\hline
+kind & Kind (WATER, MILK, SUPPLEMENT) & Loại ghi nhận; lưu dạng chuỗi qua TypeConverter\\\hline
+cups & Int & Số ly (1--3); thuốc bổ luôn là 1\\\hline
+cup & Int & Dung tích ly (ml) tại thời điểm ghi\\\hline
+atMillis & Long & Thời điểm ghi (epoch ms)\\\hline
+day & String & Khóa ngày địa phương \texttt{yyyy-MM-dd} để lọc nhanh\\\hline
+\end{tabularx}
+\end{table}
+Cài đặt (\texttt{Settings}: dung tích ly, mục tiêu, giọng đọc, giờ nhắc, ngày đã chúc mừng, mục tiêu chờ gửi, mục tiêu máy chủ) lưu trong SharedPreferences \texttt{hydra}; access/refresh token lưu riêng trong \texttt{hydra\_auth} và bị loại khỏi sao lưu tự động.
+
+\subsubsection{Dữ liệu trên máy chủ}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  ent/.style={rectangle split,rectangle split parts=2,draw=action,fill=white,font=\scriptsize,align=left,inner sep=3pt,rectangle split part fill={mint,white}},
+  rel/.style={draw=ink,thick}]
+  \node[ent] (users) at (0,0) {\textbf{auth.users}\nodepart{second}id (PK)\\is\_anonymous};
+  \node[ent] (settings) at (-5.2,1.2) {\textbf{settings}\nodepart{second}owner (PK, FK)\\goal\_ml 50--10000\\cup\_ml 50--2000\\configured};
+  \node[ent] (invites) at (-5.2,-2.4) {\textbf{invites}\nodepart{second}code (PK, 6 số)\\owner (FK)\\expiry\\used};
+  \node[ent] (links) at (5.0,1.0) {\textbf{links}\nodepart{second}id (PK)\\owner, viewer (FK)\\contact, alias\\state\\requested, expiry, accepted\\can\_set\_goal\\can\_send\_reminder};
+  \node[ent] (water) at (0,-3.6) {\textbf{water}\nodepart{second}(owner, id) (PK)\\drank\\cups 1--3\\cup};
+  \node[ent] (rem) at (5.0,-3.6) {\textbf{reminders}\nodepart{second}id (PK)\\link\_id (FK)\\sender, recipient (FK)\\message 1--200\\due\\state\\created, opened};
+  \node[ent] (sync) at (-2.6,3.2) {\textbf{sync}\nodepart{second}owner (PK, FK)\\at};
+  \node[ent] (att) at (2.4,3.4) {\textbf{attempts}\nodepart{second}actor\\at};
+  \draw[rel] (users) -- node[above,font=\scriptsize]{1 -- 1} (settings);
+  \draw[rel] (users) -- node[above,font=\scriptsize,sloped]{1 -- n} (invites);
+  \draw[rel] (users) -- node[above,font=\scriptsize]{1 -- n (owner/viewer)} (links);
+  \draw[rel] (users) -- node[right,font=\scriptsize]{1 -- n} (water);
+  \draw[rel] (links) -- node[right,font=\scriptsize]{1 -- n} (rem);
+  \draw[rel] (users) -- (sync);
+  \draw[rel,dashed] (users) -- (att);
+\end{tikzpicture}
+\caption{ERD phía máy chủ (schema \texttt{public})}
+\label{fig:erd}
+\end{figure}
+
+\subsubsection{Ràng buộc dữ liệu và quy tắc cập nhật}
+\begin{itemize}
+  \item Ràng buộc \texttt{check} ở mức cột: mã 6 chữ số, mục tiêu 50--10.000~ml, ly 50--2.000~ml, số ly 1--3, độ dài tên và nội dung lời nhắc, tập giá trị \texttt{state}.
+  \item Xóa người dùng sẽ xóa dây chuyền (\texttt{on delete cascade}) mọi dữ liệu liên quan.
+  \item Khi một kết nối được chấp nhận, nước trước thời điểm chấp nhận sớm nhất bị xóa khỏi máy chủ để người nhà không thấy dữ liệu cũ.
+  \item Trigger \texttt{\_cancel\_reminders\_on\_end} hủy mọi lời nhắc đang chờ khi kết nối rời trạng thái \texttt{active}; tắt quyền gửi lời nhắc cũng hủy lời nhắc đang chờ.
+  \item Yêu cầu chờ duyệt và mã ghép nối hết hạn được dọn bởi \texttt{\_expire} trong phạm vi dữ liệu của người gọi.
+\end{itemize}
+
+\subsubsection{Chính sách bảo mật hàng (RLS)}
+Mọi bảng bật Row Level Security nhưng \emph{không có policy nào}~\cite{suparls}, nghĩa là khóa \texttt{anon} hay người dùng đã đăng nhập đều không đọc/ghi trực tiếp được bảng (truy vấn REST trả về danh sách rỗng). Truy cập duy nhất là qua các hàm \texttt{SECURITY DEFINER} được cấp quyền \texttt{execute} cho vai trò \texttt{authenticated}. Mỗi hàm gọi \texttt{\_actor()} để lấy \texttt{auth.uid()}, trả lỗi \texttt{PT401} (HTTP 401) nếu phiên không còn hợp lệ, sau đó tự kiểm tra kết nối và quyền trước khi đọc hay ghi. Các hàm phụ được cố định \texttt{search\_path} theo khuyến nghị của bộ kiểm tra bảo mật Supabase.
+
+\subsection{Class Diagram (tầng ứng dụng)}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  cls/.style={rectangle split,rectangle split parts=3,draw=action,fill=white,font=\scriptsize,align=left,inner sep=3pt,rectangle split part fill={mint,white,white},text width=4.6cm},
+  dep/.style={-Stealth,dashed,draw=ink}]
+  \node[cls] (vm) at (0,0) {\textbf{HydraViewModel}\nodepart{second}settings, screen, feedback\\today, family, remote, familyReminders\nodepart{third}record(kind,cups) / undo()\\saveGoal(), saveCup(), toggleVoice()\\refreshOnce(), sendReminder()\\readFamilyReminder(), respond()};
+  \node[cls] (db) at (-5.6,-3.6) {\textbf{EntryDao / HydraDb}\nodepart{second}Entry(id, kind, cups, cup, atMillis, day)\nodepart{third}observeAll(): Flow\\upsert(), update(), delete()};
+  \node[cls] (prefs) at (-5.6,0.6) {\textbf{Prefs}\nodepart{second}Settings, accessToken, refreshToken\nodepart{third}settings, save()};
+  \node[cls] (api) at (5.6,0.6) {\textbf{FamilyApi}\nodepart{second}authLock (Mutex dùng chung)\nodepart{third}rpc(name, body)\\token(), refresh(), signup()};
+  \node[cls] (fr) at (5.6,-3.6) {\textbf{FamilyReminders}\nodepart{second}tập id: scheduled, shown, opened\nodepart{third}pull(), show(), markOpened()\\startBackground(), scheduleNextPull()};
+  \node[cls] (logic) at (0,-4.4) {\textbf{Logic.kt}\nodepart{second}Kind, Totals\nodepart{third}totalsFor(), formatCups()\\spokenToday(), justReachedGoal()};
+  \node[cls] (sp) at (0,3.6) {\textbf{Speech / Reminders}\nodepart{second}TextToSpeech vi-VN\nodepart{third}speak(), schedule(), notify()\\AlarmManager.wakeAt()};
+  \draw[dep] (vm)--(db); \draw[dep] (vm)--(prefs); \draw[dep] (vm)--(api); \draw[dep] (vm)--(fr); \draw[dep] (vm)--(logic); \draw[dep] (vm)--(sp);
+  \draw[dep] (fr)--(api); \draw[dep] (api)--(prefs);
+\end{tikzpicture}
+\caption{Class diagram rút gọn}
+\label{fig:class}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Ánh xạ thành phần thiết kế với mã nguồn}
+\label{tab:map}
+\small
+\begin{tabularx}{\textwidth}{|p{5.4cm}|L|}
+\hline
+\thead{Tệp} & \thead{Vai trò}\\\hline
+\texttt{MainActivity.kt} & Activity duy nhất; xử lý intent mở từ thông báo; vòng làm mới khi app hiện; xin quyền thông báo.\\\hline
+\texttt{HydraViewModel.kt} & Trạng thái và hành động của toàn ứng dụng.\\\hline
+\texttt{ui/Screens.kt}, \texttt{ui/Components.kt} & Các màn hình Compose; theme, nút 56~dp, hình ly (Canvas) có hoạt ảnh.\\\hline
+\texttt{Logic.kt} & Quy đổi, định dạng số tiếng Việt, tổng ngày, câu đọc.\\\hline
+\texttt{data/Db.kt}, \texttt{data/Prefs.kt} & Room và SharedPreferences.\\\hline
+\texttt{Reminders.kt}, \texttt{Speech.kt} & Lời nhắc hằng ngày, BootReceiver; TextToSpeech tiếng Việt.\\\hline
+\texttt{family/FamilyApi.kt} & Gọi Auth và RPC của Supabase, tự làm mới phiên.\\\hline
+\texttt{family/FamilyReminders.kt} & Lấy, lên lịch, hiện lời nhắc người nhà; kéo dữ liệu nền mỗi 5 phút.\\\hline
+\texttt{supabase/migrations/*.sql} & Bảng, ràng buộc, RLS, RPC, trigger.\\\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Thiết kế API}
+\begin{longtable}{|p{3.8cm}|p{3.6cm}|p{7.2cm}|}
+\caption{Danh sách hàm RPC trên Supabase}\label{tab:rpc}\\
+\hline
+\thead{Hàm} & \thead{Tham số} & \thead{Chức năng và kiểm tra}\\\hline
+\endfirsthead
+\hline \thead{Hàm} & \thead{Tham số} & \thead{Chức năng (tiếp)}\\\hline \endhead
+family\_status & -- & Trạng thái của thiết bị: mã đang mở, yêu cầu đến, người đang theo dõi, mục tiêu, dung tích ly, giờ máy chủ.\\\hline
+create\_invite & -- & Tạo mã 6 số, hạn 5 phút; mỗi người chỉ một mã còn hiệu lực.\\\hline
+redeem\_invite & code, contact, alias & Tạo yêu cầu chờ duyệt; trả \texttt{\{error\}} thay vì ném lỗi để lượt thử vẫn được ghi; tối đa 5 lần / 5 phút / thiết bị.\\\hline
+respond\_link & link\_id, action & Chỉ cha mẹ gọi được: accept / decline yêu cầu chờ duyệt, revoke kết nối đang hoạt động; khi không còn kết nối nào, xóa toàn bộ bản sao nước trên máy chủ.\\\hline
+set\_goal\_access & link\_id, enabled & Bật/tắt quyền đổi mục tiêu.\\\hline
+set\_cup & ml & Cập nhật dung tích ly của chính mình.\\\hline
+set\_goal & ml, link\_id?, expected? & Đổi mục tiêu của mình hoặc của người thân (khi có quyền); trả \texttt{\{conflict\}} nếu giá trị hiện tại khác \texttt{expected}.\\\hline
+sync\_water & entries (jsonb) & Đồng bộ các bản ghi nước của thiết bị lên máy chủ; kiểm tra kiểu, id, số ly, dung tích; bỏ qua bản ghi ở tương lai quá 60 giây.\\\hline
+read\_history & link\_id & Nước của người thân từ lúc kết nối, quyền, 30 lời nhắc gần nhất.\\\hline
+send\_reminder & link\_id, message, due & Gửi ngay (due = 0) hoặc hẹn giờ; giới hạn 7 ngày, 20 lời nhắc chờ, 10 lời nhắc / giờ.\\\hline
+cancel\_reminder & reminder\_id & Người gửi hủy lời nhắc chưa đến giờ.\\\hline
+my\_reminders & -- & Lời nhắc gửi tới mình (đang chờ và đã mở trong 1 ngày) kèm giờ máy chủ.\\\hline
+open\_reminder & reminder\_id & Đánh dấu đã mở (idempotent).\\\hline
+set\_reminder\_access & link\_id, enabled & Bật/tắt nhận lời nhắc từ một người; tắt thì hủy lời nhắc chờ.\\\hline
+\end{longtable}
+
+\paragraph{Xử lý lỗi phía ứng dụng.} \texttt{FamilyApi.rpc} gắn \texttt{apikey} và \texttt{Authorization}. Khi nhận 401, ứng dụng làm mới phiên bằng refresh token dưới một khóa \texttt{Mutex} dùng chung toàn tiến trình (tránh hai luồng cùng xoay refresh token); nếu làm mới thất bại thì đăng ký ẩn danh lại và thử lại một lần. Lỗi mạng hoặc phản hồi không phải JSON (ví dụ Wi-Fi có trang đăng nhập) được hiển thị là ``Chưa kết nối được máy chủ. Đang chờ kết nối lại.''; lỗi SQL thô không bao giờ hiện cho người dùng.
+
+\subsection{Nhắc nhở và xử lý nền}
+\begin{itemize}
+  \item \textbf{Lời nhắc hằng ngày.} \texttt{Reminders.schedule} đặt báo thức tại giờ đã chọn; \texttt{ReminderReceiver} hiện thông báo và đặt lại cho hôm sau; \texttt{BootReceiver} khôi phục sau khi khởi động lại.
+  \item \textbf{Báo thức chính xác.} Ứng dụng khai báo \texttt{USE\_EXACT\_ALARM} (Android 13+) và \texttt{SCHEDULE\_EXACT\_ALARM} (đến Android 12L) để dùng \texttt{setExactAndAllowWhileIdle}~\cite{alarms,exactalarm}; nếu hệ thống không cho phép thì quay về \texttt{setAndAllowWhileIdle}. Kết quả đo: lời nhắc hẹn 23:25 hiện lúc 23:24:59 khi app đã đóng (trước khi chuyển là trễ 47 giây).
+  \item \textbf{Kéo dữ liệu nền.} Không dùng FCM; khi máy đang chia sẻ, \texttt{FamilyPullReceiver} chạy mỗi 5 phút bằng báo thức một lần tự đặt lại, dùng \texttt{goAsync} với giới hạn 45 giây. Ở chế độ Doze, Android giới hạn báo thức kiểu này nên khoảng cách có thể giãn tới khoảng 9 phút.
+  \item \textbf{Chống thông báo lặp.} Các tập id \texttt{scheduled}, \texttt{shown}, \texttt{opened} được cập nhật trong khối \texttt{synchronized} và ghi bằng \texttt{commit}; mỗi lời nhắc chỉ hiện một lần; lời nhắc bị hủy thì gỡ cả báo thức lẫn thông báo đang hiện.
+\end{itemize}
+
+\subsection{Truy vết yêu cầu đến thành phần thiết kế}
+\begin{table}[H]
+\centering
+\caption{Truy vết yêu cầu -- thành phần}
+\label{tab:trace}
+\small
+\begin{tabularx}{\textwidth}{|p{2.6cm}|L|L|}
+\hline
+\thead{Yêu cầu} & \thead{Thành phần ứng dụng} & \thead{Thành phần máy chủ}\\\hline
+FR-01--06 & TodayScreen, QuantityScreen, SupplementScreen, HistoryScreen; \texttt{record}, \texttt{undo}, EntryDao & sync\_water (chỉ nước)\\\hline
+FR-10--15 & GoalEditor, Glass, \texttt{totalsFor}, \texttt{spokenToday}, Speech & set\_goal, set\_cup\\\hline
+FR-20--22 & SettingsScreen, Reminders, ReminderReceiver, BootReceiver & --\\\hline
+FR-30--35 & SharingScreen, FollowingScreen, RemoteScreen & create\_invite, redeem\_invite, respond\_link, set\_goal\_access, read\_history\\\hline
+FR-40--45 & SendReminder, FamilyNoteScreen, FamilyReminders & send\_reminder, cancel\_reminder, my\_reminders, open\_reminder, set\_reminder\_access, trigger hủy\\\hline
+NFR-03 & Components (nút 56~dp, live region), bố cục xếp dọc khi chữ to & --\\\hline
+NFR-05 & Prefs \texttt{hydra\_auth} loại khỏi sao lưu, cleartext chỉ ở debug & RLS không policy, SECURITY DEFINER, PT401\\\hline
+\end{tabularx}
+\end{table}
+\clearpage

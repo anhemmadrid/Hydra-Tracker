@@ -1,0 +1,270 @@
+\section{Yêu cầu hệ thống (System Requirements)}
+
+\subsection{Tác nhân}
+\begin{table}[H]
+\centering
+\caption{Danh sách tác nhân}
+\label{tab:actors}
+\small
+\begin{tabularx}{\textwidth}{|c|p{3.4cm}|L|}
+\hline
+\thead{Mã} & \thead{Tác nhân} & \thead{Mô tả}\\\hline
+A1 & Người dùng chính (cha mẹ) & Người cao tuổi dùng ứng dụng trên điện thoại của mình để ghi nhận, xem và nghe tiến độ, nhận lời nhắc, quyết định chia sẻ với ai.\\\hline
+A2 & Người nhà & Con cháu dùng ứng dụng trên điện thoại riêng để theo dõi cha mẹ: ghép nối, xem lịch sử nước, đổi mục tiêu khi được phép, gửi lời nhắc.\\\hline
+A3 & Hệ thống Android & Báo thức (AlarmManager), thông báo, TextToSpeech, khởi động lại máy; kích hoạt lời nhắc và các lần đồng bộ nền.\\\hline
+A4 & Máy chủ Supabase & Xác thực ẩn danh theo thiết bị, lưu kết nối, lịch sử nước được chia sẻ và lời nhắc; kiểm tra quyền trong mọi thao tác.\\\hline
+\end{tabularx}
+\end{table}
+
+\subsection{User Story}
+\begin{longtable}{|c|p{11.2cm}|c|}
+\caption{Danh sách user story}\label{tab:stories}\\
+\hline
+\thead{Mã} & \thead{User story} & \thead{Mốc}\\\hline
+\endfirsthead
+\hline
+\thead{Mã} & \thead{User story (tiếp)} & \thead{Mốc}\\\hline
+\endhead
+US-01 & Là người cao tuổi, tôi muốn ghi một ly nước chỉ bằng vài chạm từ màn hình chính để không phải tìm trong menu. & 1\\\hline
+US-02 & Là người cao tuổi, tôi muốn thấy hình ly đầy dần và con số lớn để biết hôm nay đã uống bao nhiêu. & 1\\\hline
+US-03 & Là người cao tuổi, tôi muốn nghe máy đọc tổng trong ngày bằng tiếng Việt vì mắt tôi kém. & 1\\\hline
+US-04 & Là người cao tuổi, tôi muốn hoàn tác ngay khi bấm nhầm để số liệu không sai. & 1\\\hline
+US-05 & Là người cao tuổi, tôi muốn ghi cả sữa và việc đã dùng thuốc bổ để nhớ đầy đủ. & 1\\\hline
+US-06 & Là người cao tuổi, tôi muốn xem lại và sửa các lần ghi trong ngày. & 1\\\hline
+US-07 & Là người dùng, tôi muốn đặt mục tiêu theo ml hoặc theo ly theo lời bác sĩ. & 1\\\hline
+US-08 & Là người dùng, tôi muốn điện thoại nhắc tôi uống nước mỗi ngày vào giờ quen thuộc. & 1\\\hline
+US-09 & Là người dùng, tôi muốn thấy lời chúc mừng khi đạt mục tiêu, nhưng chỉ một lần trong ngày. & 1\\\hline
+US-10 & Là người nhà, tôi muốn kết nối với máy của mẹ bằng một mã đơn giản mà không cần tạo tài khoản. & 2\\\hline
+US-11 & Là cha mẹ, tôi muốn chấp nhận hoặc từ chối từng người xin theo dõi. & 2\\\hline
+US-12 & Là người nhà, tôi muốn xem lịch sử nước của mẹ kể từ khi kết nối. & 2\\\hline
+US-13 & Là cha mẹ, tôi muốn cho phép hoặc không cho phép con đổi mục tiêu của tôi. & 2\\\hline
+US-14 & Là người nhà, tôi muốn gửi lời nhắc ngay hoặc hẹn giờ cho mẹ. & 3\\\hline
+US-15 & Là cha mẹ, tôi muốn lời nhắc của con hiện thành thông báo và được đọc to. & 3\\\hline
+US-16 & Là người nhà, tôi muốn biết mẹ đã mở lời nhắc chưa và hủy được lời nhắc đã hẹn. & 3\\\hline
+US-17 & Là cha mẹ, tôi muốn tắt lời nhắc từ một người hoặc ngừng chia sẻ bất cứ lúc nào. & 3\\\hline
+\end{longtable}
+
+\subsection{Yêu cầu chức năng}
+\subsubsection{Ghi nhận nước, sữa và thuốc bổ}
+\begin{longtable}{|c|p{10.6cm}|c|}
+\caption{Yêu cầu chức năng ghi nhận}\label{tab:fr-log}\\
+\hline
+\thead{Mã} & \thead{Yêu cầu} & \thead{US}\\\hline
+\endfirsthead
+\hline \thead{Mã} & \thead{Yêu cầu (tiếp)} & \thead{US}\\\hline \endhead
+FR-01 & Màn hình Hôm nay có ba nút ghi nhanh: Nước, Sữa, Thuốc bổ. & US-01\\\hline
+FR-02 & Với Nước và Sữa, người dùng chọn 1, 2 hoặc 3 ly; mỗi bản ghi lưu số ly và dung tích ly tại thời điểm ghi (cupMl). & US-01, US-05\\\hline
+FR-03 & Với Thuốc bổ, người dùng xác nhận bằng nút ``Đã dùng''. & US-05\\\hline
+FR-04 & Sau mỗi lần ghi, hiển thị thông báo ``Đã ghi 1 ly nước.'' kèm nút ``Hoàn tác''; hoàn tác xóa đúng bản ghi vừa tạo. & US-04\\\hline
+FR-05 & Lịch sử hiển thị các lần ghi theo ngày, mới nhất trước; mỗi dòng có giờ, loại, số ly, ml quy đổi và nút Sửa. & US-06\\\hline
+FR-06 & Sửa cho phép đổi số ly; ``Xóa lần ghi'' xóa bản ghi. & US-06\\\hline
+\end{longtable}
+
+\subsubsection{Mục tiêu, tiến độ và giọng đọc}
+\begin{longtable}{|c|p{10.6cm}|c|}
+\caption{Yêu cầu chức năng mục tiêu và tiến độ}\label{tab:fr-goal}\\
+\hline
+\thead{Mã} & \thead{Yêu cầu} & \thead{US}\\\hline
+\endfirsthead
+\hline \thead{Mã} & \thead{Yêu cầu (tiếp)} & \thead{US}\\\hline \endhead
+FR-10 & Mục tiêu mặc định 1.500~ml (7,5 ly với ly 200~ml); hai ô ml và ly liên kết hai chiều, chấp nhận ``,'' hoặc ``.'' thập phân. & US-07\\\hline
+FR-11 & Dung tích ly mặc định 200~ml, áp dụng cho các lần ghi tiếp theo; bản ghi cũ giữ dung tích cũ. & US-07\\\hline
+FR-12 & Hình ly thể hiện tỉ lệ nước đã ghi so với mục tiêu, tối đa 100\%; chỉ nước làm đầy ly, sữa và thuốc bổ hiển thị riêng. & US-02\\\hline
+FR-13 & Hiển thị ``Còn X ly để đạt mục tiêu'' và ``Khoảng N ml''. & US-02\\\hline
+FR-14 & Hiệu ứng chúc mừng chỉ xuất hiện khi một lần ghi làm tổng vượt mục tiêu, tối đa một lần mỗi ngày. & US-09\\\hline
+FR-15 & Chạm thẻ tổng để nghe câu tiếng Việt về lượng nước, sữa, thuốc bổ và mục tiêu; có thể bật/tắt giọng đọc. & US-03\\\hline
+\end{longtable}
+
+\subsubsection{Lời nhắc hằng ngày}
+\begin{longtable}{|c|p{10.6cm}|c|}
+\caption{Yêu cầu chức năng lời nhắc hằng ngày}\label{tab:fr-rem}\\
+\hline
+\thead{Mã} & \thead{Yêu cầu} & \thead{US}\\\hline
+\endfirsthead
+\hline \thead{Mã} & \thead{Yêu cầu (tiếp)} & \thead{US}\\\hline \endhead
+FR-20 & Người dùng nhập giờ nhắc HH:MM (để trống là tắt); ứng dụng xin quyền thông báo khi bật. & US-08\\\hline
+FR-21 & Đến giờ, hiện thông báo ``Đến giờ uống nước''; chạm vào mở màn hình Lời nhắc với nút ``Ghi nước đã uống'' và ``Đóng lời nhắc''. & US-08\\\hline
+FR-22 & Lời nhắc tự lên lịch cho ngày hôm sau và được khôi phục sau khi khởi động lại máy. & US-08\\\hline
+\end{longtable}
+
+\subsubsection{Chia sẻ với người nhà}
+\begin{longtable}{|c|p{10.6cm}|c|}
+\caption{Yêu cầu chức năng chia sẻ}\label{tab:fr-share}\\
+\hline
+\thead{Mã} & \thead{Yêu cầu} & \thead{US}\\\hline
+\endfirsthead
+\hline \thead{Mã} & \thead{Yêu cầu (tiếp)} & \thead{US}\\\hline \endhead
+FR-30 & Cha mẹ tạo mã ghép nối 6 chữ số, dùng một lần, hết hạn sau 5 phút. & US-10\\\hline
+FR-31 & Người nhà nhập mã, tên của mình và tên gọi người thân để gửi yêu cầu; mỗi thiết bị tối đa 5 lần thử trong 5 phút. & US-10\\\hline
+FR-32 & Cha mẹ thấy yêu cầu chờ duyệt, chọn Chấp nhận hoặc Từ chối. & US-11\\\hline
+FR-33 & Người nhà xem tổng và các lần ghi \emph{nước} của cha mẹ kể từ thời điểm được chấp nhận. & US-12\\\hline
+FR-34 & Cha mẹ bật/tắt quyền đổi mục tiêu cho từng người; người nhà có quyền thì sửa được mục tiêu, thay đổi đồng bộ về máy cha mẹ. & US-13\\\hline
+FR-35 & Khi hai bên cùng sửa mục tiêu, máy chủ phát hiện xung đột bằng giá trị mong đợi và báo cho người dùng. & US-13\\\hline
+\end{longtable}
+
+\subsubsection{Lời nhắc từ người nhà}
+\begin{longtable}{|c|p{10.6cm}|c|}
+\caption{Yêu cầu chức năng lời nhắc từ người nhà}\label{tab:fr-family}\\
+\hline
+\thead{Mã} & \thead{Yêu cầu} & \thead{US}\\\hline
+\endfirsthead
+\hline \thead{Mã} & \thead{Yêu cầu (tiếp)} & \thead{US}\\\hline \endhead
+FR-40 & Người nhà chọn câu mẫu hoặc tự nhập (1--200 ký tự); để trống giờ là gửi ngay, nhập HHMM là hẹn giờ (tối đa 7 ngày tới). & US-14\\\hline
+FR-41 & Giới hạn chống làm phiền: tối đa 20 lời nhắc đang chờ trong 1 ngày và 10 lời nhắc tạo mới mỗi giờ cho mỗi kết nối. & US-14\\\hline
+FR-42 & Máy cha mẹ hiện thông báo ``Lời nhắc từ \{tên\}'' đúng giờ và banner trên Hôm nay; mỗi lời nhắc chỉ thông báo một lần. & US-15\\\hline
+FR-43 & Mở lời nhắc: hiện nội dung chữ lớn, tự đọc to, có nút Nghe lại, Ghi nước đã uống, Ghi sữa, Ghi thuốc bổ. & US-15\\\hline
+FR-44 & Bên gửi thấy trạng thái: Hẹn lúc, Đã gửi -- chưa mở, Đã mở lúc, Đã hủy; hủy được lời nhắc chưa đến giờ. & US-16\\\hline
+FR-45 & Cha mẹ tắt lời nhắc từ một người (các lời nhắc chờ bị hủy) hoặc ngừng chia sẻ (có bước xác nhận; kết nối kết thúc và lời nhắc chờ bị hủy). & US-17\\\hline
+\end{longtable}
+
+\subsubsection{Quy tắc nghiệp vụ dùng chung}
+\begin{itemize}
+  \item \textbf{BR-01.} Quy đổi: ml = số ly $\times$ dung tích ly; hiển thị ly tối đa 3 chữ số thập phân, dùng dấu phẩy (7,5); số nghìn dùng dấu chấm (1.500).
+  \item \textbf{BR-02.} Một ngày tính theo giờ địa phương của thiết bị; sang ngày mới thì tổng về 0 và cờ chúc mừng được đặt lại.
+  \item \textbf{BR-03.} Chỉ nước được chia sẻ cho người nhà; sữa và thuốc bổ chỉ lưu trên máy.
+  \item \textbf{BR-04.} Kết nối chỉ ở một trong các trạng thái: chờ duyệt, đang hoạt động, hết hạn, bị từ chối, đã ngừng. Mọi quyền (xem, đổi mục tiêu, gửi lời nhắc) chỉ có hiệu lực khi kết nối đang hoạt động.
+  \item \textbf{BR-05.} Giờ hẹn được quy đổi sang đồng hồ máy chủ bằng độ lệch đo được, và quy đổi ngược khi hiển thị.
+\end{itemize}
+
+\subsection{Yêu cầu phi chức năng}
+\begin{table}[H]
+\centering
+\caption{Yêu cầu phi chức năng}
+\label{tab:nfr}
+\small
+\begin{tabularx}{\textwidth}{|c|p{3cm}|L|}
+\hline
+\thead{Mã} & \thead{Nhóm} & \thead{Yêu cầu}\\\hline
+NFR-01 & Hiệu năng & Ghi một ly không quá 3 chạm từ Hôm nay; phản hồi hiển thị ngay sau khi chạm; APK release dưới 5~MB.\\\hline
+NFR-02 & Ngoại tuyến & Ghi nhận, lịch sử, cài đặt, giọng đọc và lời nhắc hằng ngày chạy khi không có mạng; dữ liệu nước đồng bộ lại khi có mạng.\\\hline
+NFR-03 & Khả năng tiếp cận & Tương phản chữ $\geq$ 4,5:1; nút chính cao $\geq$ 56~dp; không cần vuốt hay nhấn giữ; bố cục không bị cắt khi tăng cỡ chữ 1,3--1,5 lần; thông báo trạng thái dùng live region cho TalkBack.\\\hline
+NFR-04 & Độ tin cậy lời nhắc & Lời nhắc hẹn giờ đến đúng phút (báo thức chính xác); khi app đóng, lời nhắc gửi ngay đến trong khoảng 5 phút; khôi phục lịch nhắc sau khởi động lại.\\\hline
+NFR-05 & Bảo mật & Không lưu mật khẩu; phiên đăng nhập lưu riêng và loại khỏi sao lưu; bảng dữ liệu bật RLS không có policy, mọi truy cập qua hàm RPC kiểm tra quyền; chỉ dùng HTTPS ở bản release.\\\hline
+NFR-06 & Riêng tư & Chỉ chia sẻ sau khi cha mẹ chấp nhận; người nhà chỉ thấy nước từ lúc kết nối; ngừng chia sẻ có hiệu lực ngay.\\\hline
+NFR-07 & Bảo trì & Mã nguồn Kotlin một module, không thư viện mạng bên ngoài; migration SQL có phiên bản; kiểm tra lint và unit test trước khi đóng gói.\\\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Use Case}
+\subsubsection{Danh sách}
+\begin{table}[H]
+\centering
+\caption{Danh sách use case}
+\label{tab:uc}
+\small
+\begin{tabularx}{\textwidth}{|c|L|c|c|}
+\hline
+\thead{Mã} & \thead{Tên use case} & \thead{Tác nhân} & \thead{FR}\\\hline
+UC01 & Ghi nước hoặc sữa & A1 & FR-01, 02, 04\\\hline
+UC02 & Đánh dấu đã dùng thuốc bổ & A1 & FR-03, 04\\\hline
+UC03 & Xem và nghe tiến độ hôm nay & A1 & FR-12--15\\\hline
+UC04 & Sửa, xóa lần ghi trong lịch sử & A1 & FR-05, 06\\\hline
+UC05 & Cài đặt mục tiêu, dung tích ly, giọng đọc & A1 & FR-10, 11, 15\\\hline
+UC06 & Đặt và nhận lời nhắc hằng ngày & A1, A3 & FR-20--22\\\hline
+UC07 & Tạo mã ghép nối & A1 & FR-30\\\hline
+UC08 & Gửi yêu cầu theo dõi & A2 & FR-31\\\hline
+UC09 & Duyệt yêu cầu, cấp quyền & A1 & FR-32, 34\\\hline
+UC10 & Xem lịch sử nước của người thân & A2 & FR-33\\\hline
+UC11 & Đổi mục tiêu của người thân & A2 & FR-34, 35\\\hline
+UC12 & Gửi, hẹn, hủy lời nhắc & A2 & FR-40, 41, 44\\\hline
+UC13 & Nhận và mở lời nhắc từ người nhà & A1, A3 & FR-42, 43\\\hline
+UC14 & Tắt lời nhắc, ngừng chia sẻ & A1 & FR-45\\\hline
+\end{tabularx}
+\end{table}
+
+\subsubsection{Sơ đồ Use Case}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  uc/.style={ellipse,draw=action,fill=mint!60,minimum width=4.2cm,minimum height=0.75cm,font=\footnotesize,inner sep=1pt},
+  actor/.style={font=\small\bfseries,align=center},
+  >=Stealth]
+  \newcommand{\stick}[2]{%
+    \begin{scope}[shift={#1}]
+      \draw[thick] (0,0.55) circle (0.18);
+      \draw[thick] (0,0.37)--(0,-0.15) (-0.3,0.2)--(0.3,0.2) (0,-0.15)--(-0.22,-0.55) (0,-0.15)--(0.22,-0.55);
+      \node[actor,below] at (0,-0.6) {#2};
+    \end{scope}}
+  \draw[rounded corners,draw=line,thick] (-2.7,2.4) rectangle (7.9,12.3);
+  \node[font=\bfseries] at (2.6,11.95) {Hydra Tracker};
+  % left column: parent
+  \node[uc] (u1) at (0,11.2) {UC01 Ghi nước / sữa};
+  \node[uc] (u2) at (0,10.3) {UC02 Đã dùng thuốc bổ};
+  \node[uc] (u3) at (0,9.4) {UC03 Xem, nghe tiến độ};
+  \node[uc] (u4) at (0,8.5) {UC04 Sửa, xóa lịch sử};
+  \node[uc] (u5) at (0,7.6) {UC05 Cài đặt mục tiêu, ly};
+  \node[uc] (u6) at (0,6.7) {UC06 Lời nhắc hằng ngày};
+  \node[uc] (u7) at (0,5.8) {UC07 Tạo mã ghép nối};
+  \node[uc] (u9) at (0,4.9) {UC09 Duyệt yêu cầu, cấp quyền};
+  \node[uc] (u13) at (0,4.0) {UC13 Nhận, mở lời nhắc};
+  \node[uc] (u14) at (0,3.1) {UC14 Tắt nhắc, ngừng chia sẻ};
+  % right column: family
+  \node[uc] (u8) at (5.6,9.4) {UC08 Gửi yêu cầu theo dõi};
+  \node[uc] (u10) at (5.6,8.0) {UC10 Xem lịch sử người thân};
+  \node[uc] (u11) at (5.6,6.6) {UC11 Đổi mục tiêu người thân};
+  \node[uc] (u12) at (5.6,5.2) {UC12 Gửi, hẹn, hủy lời nhắc};
+  \stick{(-4.4,8.0)}{A1\\Cha mẹ}
+  \stick{(9.6,7.6)}{A2\\Người nhà}
+  \stick{(-4.4,3.0)}{A3\\Android}
+  \stick{(9.6,3.2)}{A4\\Supabase}
+  \foreach \u in {u1,u2,u3,u4,u5,u6,u7,u9,u13,u14} \draw (-4.1,8.2) -- (\u.west);
+  \foreach \u in {u8,u10,u11,u12} \draw (9.3,7.8) -- (\u.east);
+  \draw (-4.1,3.2) -- (u6.west); \draw (-4.1,3.2) -- (u13.west);
+  \foreach \u in {u8,u10,u11,u12} \draw[dashed,line] (9.3,3.4) -- (\u.east);
+  \draw[dashed,->] (u12.south west) -- node[midway,below,sloped,font=\scriptsize]{$\ll$trigger$\gg$} (u13.east);
+  \draw[dashed,->] (u8.south west) -- node[pos=0.35,above,sloped,font=\scriptsize]{$\ll$requires$\gg$} (u7.east);
+\end{tikzpicture}
+\caption{Sơ đồ use case tổng quát}
+\label{fig:usecase}
+\end{figure}
+
+\subsubsection{Đặc tả chi tiết}
+\newcommand{\ucspec}[8]{%
+\begin{table}[H]\centering\caption{#1}\small
+\begin{tabularx}{\textwidth}{|p{3cm}|L|}\hline
+\thead{Thuộc tính} & \thead{Nội dung}\\\hline
+Tác nhân & #2\\\hline
+Yêu cầu liên quan & #3\\\hline
+Tiền điều kiện & #4\\\hline
+Luồng chính & #5\\\hline
+Luồng thay thế & #6\\\hline
+Ngoại lệ & #7\\\hline
+Hậu điều kiện & #8\\\hline
+\end{tabularx}\end{table}}
+
+\ucspec{UC01 -- Ghi nước hoặc sữa}{A1}{FR-01, FR-02, FR-04, FR-12--14}{Ứng dụng đang mở ở Hôm nay hoặc màn hình Lời nhắc.}
+{\begin{enumerate}[leftmargin=*,nosep]\item Người dùng chạm Nước (hoặc Sữa). \item Ứng dụng hỏi ``Bạn đã uống bao nhiêu ly nước?'' với ba lựa chọn 1, 2, 3 ly. \item Người dùng chọn số ly. \item Ứng dụng lưu bản ghi (loại, số ly, dung tích ly, thời điểm), quay về Hôm nay, cập nhật hình ly và tổng, hiện ``Đã ghi N ly nước.'' kèm Hoàn tác; nếu bật giọng đọc thì đọc xác nhận.\end{enumerate}}
+{4a. Lần ghi làm tổng vượt mục tiêu lần đầu trong ngày: hiện hiệu ứng chúc mừng và ``Đã đạt mục tiêu hôm nay!''.\newline 4b. Người dùng chạm Hoàn tác: xóa đúng bản ghi vừa tạo, tổng trở lại như trước.}
+{Bấm lặp nhanh: màn hình chuyển trước khi lưu nên chỉ một bản ghi được tạo.}
+{Có thêm một bản ghi; nếu đang chia sẻ, bản ghi nước được đồng bộ ở lần làm mới kế tiếp.}
+
+\ucspec{UC08 -- Gửi yêu cầu theo dõi}{A2}{FR-31}{Cha mẹ đã tạo mã (UC07) và đọc mã cho người nhà; máy người nhà có mạng.}
+{\begin{enumerate}[leftmargin=*,nosep]\item Người nhà vào Cài đặt $\rightarrow$ Theo dõi người thân. \item Nhập tên của mình, tên gọi người thân và mã 6 số. \item Chạm ``Gửi yêu cầu kết nối''. \item Máy chủ kiểm tra mã còn hạn, chưa dùng, không phải mã của chính mình; tạo kết nối ở trạng thái chờ duyệt và đánh dấu mã đã dùng. \item Ứng dụng hiện ``Đang chờ người thân chấp nhận''.\end{enumerate}}
+{4a. Cha mẹ chấp nhận (UC09): trạng thái chuyển sang đang hoạt động, xuất hiện nút ``Xem lịch sử nước''.}
+{Mã sai hoặc hết hạn: báo ``Mã đã hết hạn. Hãy tạo mã mới.''; quá 5 lần thử trong 5 phút: tạm khóa; mất mạng: báo đang chờ kết nối lại.}
+{Có một kết nối chờ duyệt giữa hai thiết bị.}
+
+\ucspec{UC09 -- Duyệt yêu cầu và cấp quyền}{A1}{FR-32, FR-34}{Có ít nhất một yêu cầu chờ duyệt.}
+{\begin{enumerate}[leftmargin=*,nosep]\item Hôm nay hiện banner có yêu cầu chia sẻ; người dùng mở Chia sẻ với người nhà. \item Người dùng chạm Chấp nhận; ứng dụng xin quyền thông báo nếu chưa có. \item Máy chủ chuyển kết nối sang đang hoạt động, ghi thời điểm chấp nhận. \item Người dùng có thể chạm ``Cho đổi mục tiêu'' hoặc ``Tắt lời nhắc từ \{tên\}''.\end{enumerate}}
+{2a. Người dùng chạm Từ chối: kết nối chuyển sang bị từ chối.}
+{Yêu cầu đã hết hạn trước khi duyệt: báo lỗi và ẩn yêu cầu.}
+{Người nhà xem được lịch sử nước từ thời điểm chấp nhận.}
+
+\ucspec{UC12 -- Gửi, hẹn và hủy lời nhắc}{A2}{FR-40, FR-41, FR-44}{Kết nối đang hoạt động và cha mẹ cho phép nhận lời nhắc.}
+{\begin{enumerate}[leftmargin=*,nosep]\item Người nhà mở lịch sử nước của người thân, cuộn tới ``Gửi lời nhắc''. \item Chọn câu mẫu (Uống một ly nước nhé, Nhớ uống thuốc bổ, Uống một ly sữa nhé) hoặc tự nhập. \item Để trống giờ và chạm ``Gửi ngay'', hoặc nhập giờ HHMM và chạm ``Hẹn lúc HH:MM''. \item Máy chủ kiểm tra quyền, giới hạn số lượng, lưu lời nhắc. \item Danh sách ``Đã gửi'' hiện lời nhắc với trạng thái tương ứng.\end{enumerate}}
+{5a. Lời nhắc chưa đến giờ: chạm Hủy, trạng thái chuyển ``Đã hủy''.\newline 5b. Cha mẹ mở lời nhắc: trạng thái chuyển ``Đã mở lúc HH:MM''.}
+{Vượt giới hạn: báo đã gửi quá nhiều lời nhắc; cha mẹ đã tắt lời nhắc: phần gửi được thay bằng ``\{tên\} đã tắt nhận lời nhắc từ bạn.''}
+{Lời nhắc được lưu với trạng thái đã hẹn.}
+
+\ucspec{UC13 -- Nhận và mở lời nhắc từ người nhà}{A1, A3}{FR-42, FR-43}{Máy cha mẹ có kết nối đang hoạt động; đã cấp quyền thông báo.}
+{\begin{enumerate}[leftmargin=*,nosep]\item Máy cha mẹ lấy danh sách lời nhắc (khi app mở: vài giây một lần; khi đóng: mỗi 5 phút). \item Lời nhắc đã đến giờ được hiện ngay; lời nhắc tương lai được đặt báo thức chính xác. \item Đến giờ, thông báo ``Lời nhắc từ \{tên\}'' hiện ra và Hôm nay có banner. \item Người dùng chạm thông báo: màn hình lời nhắc mở, máy đọc ``Lời nhắc từ \{tên\}. \{nội dung\}''. \item Ứng dụng báo máy chủ lời nhắc đã mở; người dùng có thể ghi nước, sữa hoặc thuốc bổ ngay.\end{enumerate}}
+{5a. Mất mạng khi mở: trạng thái đã mở được lưu trên máy và gửi lại ở lần làm mới sau.}
+{Lời nhắc bị hủy trước giờ: báo thức và thông báo (nếu đang hiện) được gỡ.}
+{Lời nhắc ở trạng thái đã mở; bên gửi thấy giờ mở.}
+
+\ucspec{UC14 -- Tắt lời nhắc và ngừng chia sẻ}{A1}{FR-45}{Có kết nối đang hoạt động.}
+{\begin{enumerate}[leftmargin=*,nosep]\item Người dùng mở Chia sẻ với người nhà. \item Chạm ``Tắt lời nhắc từ \{tên\}'': máy chủ tắt quyền và hủy các lời nhắc đang chờ. \item Hoặc chạm ``Ngừng chia sẻ'': ứng dụng hỏi lại ``Ngừng chia sẻ với \{tên\}?''. \item Người dùng chạm ``Có, ngừng chia sẻ'': kết nối chuyển sang đã ngừng, các lời nhắc chờ bị hủy bằng trigger.\end{enumerate}}
+{3a. Chạm ``Không, giữ chia sẻ'': quay lại, không thay đổi gì.}
+{Mất mạng: báo đang chờ kết nối lại, trạng thái không đổi.}
+{Người nhà không còn xem lịch sử hay gửi lời nhắc; màn hình của họ hiện ``Người thân đã ngừng chia sẻ''.}
+\clearpage

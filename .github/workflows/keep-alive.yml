@@ -1,0 +1,19 @@
+# Supabase Free pauses a project after 7 days without activity; a tiny query every 3 days keeps it awake.
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "17 3 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query the database
+        env:
+          URL: https://ilemurhupqwbqltcmgrb.supabase.co
+          # Public anon key, the same one shipped inside the APK. RLS returns an empty list.
+          KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlsZW11cmh1cHF3YnFsdGNtZ3JiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwOTE4NDAsImV4cCI6MjExMjY2Nzg0MH0.FMGCiWidCGD-y-puUpU9tsVNSPZycf8PRBTZin4o2rA
+        run: |
+          curl -sf "$URL/rest/v1/links?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY"

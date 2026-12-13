@@ -1,0 +1,144 @@
+\section{Thiết kế giao diện (UI/UX Design)}
+
+\subsection{Kiến trúc thông tin và luồng màn hình}
+Ứng dụng có ba tab cố định ở đáy màn hình: \textbf{Hôm nay}, \textbf{Lịch sử}, \textbf{Cài đặt}. Mọi màn hình con có nút quay lại có tên rõ (ví dụ ``$\leftarrow$ Về Hôm nay'', ``$\leftarrow$ Cài đặt'') và phím Back của hệ thống. Hình~\ref{fig:flow} tóm tắt luồng màn hình.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  scr/.style={draw=action,fill=mint!55,rounded corners=3pt,font=\scriptsize,align=center,minimum width=2.4cm,minimum height=0.75cm},
+  scr2/.style={draw=line,fill=blueS,rounded corners=3pt,font=\scriptsize,align=center,minimum width=2.4cm,minimum height=0.75cm},
+  ext/.style={draw=line,fill=ochre,rounded corners=3pt,font=\scriptsize,align=center,minimum width=2.4cm,minimum height=0.75cm},
+  a/.style={-Stealth,draw=ink}]
+  \node[scr] (today) at (0,0) {P1 Hôm nay};
+  \node[scr] (hist) at (4.6,0) {P2 Lịch sử};
+  \node[scr] (set) at (9.2,0) {P3 Cài đặt};
+  \node[scr] (qty) at (-2.2,-1.6) {P4 Ghi số ly\\(nước / sữa)};
+  \node[scr] (sup) at (0.4,-1.6) {P5 Thuốc bổ\\``Đã dùng''};
+  \node[scr] (rem) at (-2.2,-3.2) {P6 Lời nhắc\\hằng ngày};
+  \node[scr] (note) at (0.8,-3.2) {P7 Lời nhắc\\từ người nhà};
+  \node[scr] (edit) at (4.6,-1.6) {P8 Sửa lần ghi};
+  \node[scr2] (share) at (7.9,-1.6) {P9 Chia sẻ\\với người nhà};
+  \node[scr2] (follow) at (10.6,-1.6) {F1 Theo dõi\\người thân};
+  \node[scr2] (remote) at (10.6,-3.2) {F2 Lịch sử nước\\người thân + Gửi lời nhắc};
+  \node[ext] (n1) at (-2.2,-4.8) {Thông báo\\``Đến giờ uống nước''};
+  \node[ext] (n2) at (0.8,-4.8) {Thông báo\\``Lời nhắc từ \{tên\}''};
+  \draw[a] (today)--(qty); \draw[a] (today)--(sup); \draw[a] (today)--(rem); \draw[a] (today)--(note);
+  \draw[a] (hist)--(edit); \draw[a] (set)--(share); \draw[a] (set)--(follow); \draw[a] (follow)--(remote);
+  \draw[a] (n1)--(rem); \draw[a] (n2)--(note); \draw[a] (rem)--(qty); \draw[a] (note.east) -| (sup.south);
+  \draw[a,dashed] (today) -- (hist); \draw[a,dashed] (hist) -- (set);
+\end{tikzpicture}
+\caption{Luồng màn hình (xanh lá: người dùng chính; xanh dương: chia sẻ và người nhà; vàng: thông báo)}
+\label{fig:flow}
+\end{figure}
+
+\subsection{Danh sách màn hình}
+\begin{longtable}{|c|p{3.2cm}|p{10.2cm}|}
+\caption{Danh sách màn hình}\label{tab:screens}\\
+\hline
+\thead{Mã} & \thead{Màn hình} & \thead{Nội dung chính}\\\hline
+\endfirsthead
+\hline \thead{Mã} & \thead{Màn hình} & \thead{Nội dung (tiếp)}\\\hline \endhead
+P1 & Hôm nay & Ngày tháng tiếng Việt; thẻ Tổng hôm nay (hình ly, số ly / mục tiêu, ``Còn X ly'', ``Khoảng N ml'', sữa, thuốc bổ, nút loa); banner lời nhắc, yêu cầu chia sẻ; ba nút Ghi nhanh.\\\hline
+P2 & Lịch sử & Các lần ghi nhóm theo ngày, mới nhất trước; mỗi dòng có biểu tượng loại, giờ, số ly, ml, nút Sửa.\\\hline
+P3 & Cài đặt & Người nhà (Chia sẻ, Theo dõi); mục tiêu (ml $\leftrightarrow$ ly); dung tích ly; giọng đọc; giờ nhắc, Thử lời nhắc ngay.\\\hline
+P4 & Ghi số ly & Câu hỏi ``Bạn đã uống bao nhiêu ly nước?'' và ba ô 1 / 2 / 3 ly cỡ lớn.\\\hline
+P5 & Thuốc bổ & Câu hỏi ``Đã dùng thuốc bổ?'' và nút ``Đã dùng''.\\\hline
+P6 & Lời nhắc hằng ngày & ``Đến giờ uống nước'', nút Ghi nước đã uống, Đóng lời nhắc.\\\hline
+P7 & Lời nhắc từ người nhà & ``Lời nhắc từ \{tên\}'', giờ hẹn, nội dung chữ 26~sp; Nghe lại, Ghi nước đã uống, Ghi sữa, Ghi thuốc bổ.\\\hline
+P8 & Sửa lần ghi & Đổi số ly; Lưu; Xóa lần ghi.\\\hline
+P9 & Chia sẻ với người nhà & Tạo mã ghép nối (mã lớn, đếm ngược, Sao chép mã); danh sách người nhà với Chấp nhận / Từ chối, quyền đổi mục tiêu, tắt lời nhắc, Ngừng chia sẻ (có xác nhận).\\\hline
+F1 & Theo dõi người thân & Danh sách người đang theo dõi và trạng thái; biểu mẫu Thêm người thân (tên của bạn, tên gọi người thân, mã 6 số).\\\hline
+F2 & Lịch sử nước người thân & Tổng hôm nay của người thân; sửa mục tiêu (khi có quyền); Gửi lời nhắc (câu mẫu, nội dung, giờ nhắc, Gửi ngay / Hẹn lúc); danh sách Đã gửi; các lần ghi nước.\\\hline
+\end{longtable}
+
+\subsection{Bố cục chuẩn}
+\begin{itemize}
+  \item \textbf{Khung chung:} thanh tiêu đề ``Hydra Tracker'' với biểu tượng giọt nước; nội dung cuộn; thanh phản hồi (thông báo ngắn, nút Hoàn tác) nằm ngay trên thanh tab; thanh tab ba mục có biểu tượng và chữ.
+  \item \textbf{Hôm nay (P1):} thông tin quan trọng nhất ở nửa trên (hình ly và con số lớn), nút thao tác ở nửa dưới, vùng dễ với ngón cái.
+  \item \textbf{Màn hình hỏi -- đáp (P4, P5, P6, P7):} một câu hỏi lớn và các nút trả lời rộng toàn chiều ngang; không có thao tác phụ gây nhiễu.
+  \item \textbf{Chữ lớn:} khi cỡ chữ hệ thống từ 1,3 lần trở lên, các nút Ghi nhanh và lựa chọn 1/2/3 ly tự chuyển sang xếp dọc toàn chiều ngang (Hình~\ref{fig:bigfont}).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.3\textwidth}\centering\includegraphics[width=\linewidth]{figures/quantity.jpg}\caption{Ghi số ly -- cỡ chữ chuẩn}\end{subfigure}\hspace{1cm}
+\begin{subfigure}{0.3\textwidth}\centering\includegraphics[width=\linewidth]{figures/bigfont_qty.jpg}\caption{Ghi số ly -- chữ 1,5 lần}\end{subfigure}
+\caption{Bố cục tự xếp dọc khi phóng to chữ hệ thống}
+\label{fig:bigfont}
+\end{figure}
+
+\subsection{Trạng thái bắt buộc của mỗi màn hình}
+\begin{table}[H]
+\centering
+\caption{Trạng thái cần thiết kế}
+\label{tab:states}
+\small
+\begin{tabularx}{\textwidth}{|p{3.2cm}|L|}
+\hline
+\thead{Trạng thái} & \thead{Cách thể hiện}\\\hline
+Chưa có dữ liệu & Hôm nay: ly rỗng, ``Còn 7,5 ly để đạt mục tiêu''; Lịch sử: ``Chưa có lần nào được ghi.''; câu đọc ``Hôm nay chưa có lần uống nào được ghi''.\\\hline
+Vừa thao tác & Thanh phản hồi ``Đã ghi 1 ly nước.'' + Hoàn tác; có live region để TalkBack đọc.\\\hline
+Đạt mục tiêu & Ly đầy, hoạt ảnh nảy và tia sáng một lần; dòng ``\checkmark{} Đã đạt mục tiêu hôm nay!''.\\\hline
+Đang xử lý mạng & Nút bị vô hiệu hóa trong lúc chờ, tránh bấm lặp.\\\hline
+Mất mạng & ``Chưa kết nối được máy chủ. Đang chờ kết nối lại.''; phần ghi nhận trên máy vẫn hoạt động.\\\hline
+Lỗi nghiệp vụ & Câu tiếng Việt cụ thể từ máy chủ (mã sai, quá số lần thử, đã tắt lời nhắc\ldots); không hiện lỗi kỹ thuật.\\\hline
+Chưa có quyền thông báo & Xin quyền khi bật lời nhắc hoặc chấp nhận chia sẻ; nếu từ chối, ứng dụng vẫn ghi và xem được.\\\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Hệ thống thiết kế}
+Design system ban đầu (Assignment~1) lấy cảm hứng từ WaterMinder với phong cách Liquid Glass. Khi chuyển hướng sang người cao tuổi, nhóm thay bằng nguyên tắc ``nền đặc, chữ đậm, tương phản cao'': bỏ hiệu ứng kính mờ, bỏ chữ xám nhạt và dùng bảng màu ấm, dịu mắt.
+
+\subsubsection{Màu}
+\begin{table}[H]
+\centering
+\caption{Bảng màu và độ tương phản}
+\label{tab:colors}
+\small
+\begin{tabular}{|l|l|l|l|}
+\hline
+\thead{Token} & \thead{Mã màu} & \thead{Mẫu} & \thead{Sử dụng / tương phản}\\\hline
+Paper & \#FAF8F1 & \colorbox{paper}{\strut\hspace{1cm}} & Nền ứng dụng\\
+Surface & \#FFFEFA & \fcolorbox{line}{white}{\strut\hspace{1cm}} & Ô nhập liệu, thẻ phụ\\
+Ink & \#142E34 & \colorbox{ink}{\strut\hspace{1cm}} & Chữ chính; trên Paper 13,4:1\\
+Muted & \#3F5A5D & \colorbox[HTML]{3F5A5D}{\strut\hspace{1cm}} & Chữ phụ; trên Paper 7,0:1\\
+Line & \#78928A & \colorbox{line}{\strut\hspace{1cm}} & Viền nút và thẻ; trên Paper 3,2:1\\
+Mint & \#DCECE2 & \colorbox{mint}{\strut\hspace{1cm}} & Thẻ tổng, nút Nước\\
+Water & \#91D6B6 & \colorbox{water}{\strut\hspace{1cm}} & Mực nước trong hình ly\\
+Action & \#075748 & \colorbox{action}{\strut\hspace{1cm}} & Nút chính; chữ trắng 8,5:1\\
+Blue & \#DFECF1 & \colorbox{blueS}{\strut\hspace{1cm}} & Nút Sữa, thẻ lời nhắc\\
+Ochre & \#F4E7D3 & \colorbox{ochre}{\strut\hspace{1cm}} & Nút Thuốc bổ\\
+Danger & \#722D21 & \colorbox[HTML]{722D21}{\strut\hspace{1cm}} & Nút Ngừng chia sẻ, Xóa; trên Paper 9,4:1\\\hline
+\end{tabular}
+\end{table}
+Mọi cặp chữ -- nền đều vượt mốc 4,5:1 của WCAG~2.2~\cite{wcag}; viền điều khiển đạt 3:1. Ba loại ghi nhận phân biệt bằng cả màu, biểu tượng và chữ, nên vẫn nhận ra khi xem ảnh xám.
+
+\subsubsection{Chữ}
+\begin{table}[H]
+\centering
+\caption{Thang chữ (đơn vị sp, phóng to theo cài đặt hệ thống)}
+\label{tab:type}
+\small
+\begin{tabular}{|l|c|c|l|}
+\hline
+\thead{Kiểu} & \thead{Cỡ / dòng} & \thead{Độ đậm} & \thead{Dùng cho}\\\hline
+Title & 34 / 40 & Bold & Tiêu đề màn hình\\
+Section & 22 / 28 & Bold & Tiêu đề nhóm\\
+Label & 18 / 24 & Bold & Nhãn nút, tên mục\\
+Body Large & 19 / 27 & Regular & Nội dung chính\\
+Body Medium & 17 / 24 & Regular & Mô tả, trạng thái\\
+Số liệu lớn & 44--48 & Bold & Số ly đã ghi, số trong nút 1/2/3\\\hline
+\end{tabular}
+\end{table}
+Ứng dụng dùng font hệ thống của Android (Roboto) để hiển thị tiếng Việt ổn định và không tăng dung lượng APK; chữ nội dung và nhãn ô nhập từ 16~sp trở lên.
+
+\subsubsection{Thành phần và kích thước}
+\begin{itemize}
+  \item \textbf{MainButton / SecondButton:} cao tối thiểu 56~dp, bo góc 14~dp, có biểu tượng kèm chữ; nút phụ viền Line; nút nguy hiểm dùng chữ Danger.
+  \item \textbf{Card:} nền Mint hoặc Blue, viền 1~dp Line, bo góc 18~dp, đệm 16~dp.
+  \item \textbf{Glass:} hình ly vẽ bằng Canvas, có vạch chia, mực nước chuyển động mượt, giới hạn 100\%; hiệu ứng nảy và tia sáng khi đạt mục tiêu.
+  \item \textbf{NumberField:} ô số lớn (20~sp, đậm); ô giờ chỉ nhận chữ số và tự vẽ dấu hai chấm, tránh lỗi con trỏ.
+  \item \textbf{Biểu tượng:} bộ biểu tượng PNG riêng (nước, sữa, thuốc bổ, chuông, loa, gia đình, lịch sử, cài đặt) đồng nhất nét; biểu tượng ứng dụng là giọt nước trên nền Mint.
+\end{itemize}
+\clearpage

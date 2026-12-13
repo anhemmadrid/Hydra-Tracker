@@ -1,0 +1,6 @@
+<resources>
+    <!-- System bar colors come from enableEdgeToEdge() in MainActivity. -->
+    <style name="Theme.Hydra" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+    </style>
+</resources>

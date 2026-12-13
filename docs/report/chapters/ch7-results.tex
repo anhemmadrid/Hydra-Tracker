@@ -1,0 +1,164 @@
+\section{Kết quả triển khai và đánh giá}
+
+\newcommand{\shots}[6]{%
+\begin{figure}[H]\centering
+\begin{subfigure}{0.25\textwidth}\centering\includegraphics[width=\linewidth]{figures/#1}\caption{#2}\end{subfigure}\hfill
+\begin{subfigure}{0.25\textwidth}\centering\includegraphics[width=\linewidth]{figures/#3}\caption{#4}\end{subfigure}\hfill
+\begin{subfigure}{0.25\textwidth}\centering\includegraphics[width=\linewidth]{figures/#5}\caption{#6}\end{subfigure}}
+
+\subsection{Quá trình triển khai}
+\subsubsection{Tổ chức thực hiện}
+Dự án được quản lý trên GitHub Organization \texttt{anhemmadrid}: repository \texttt{Hydra-Tracker}, Wiki cho tài liệu nghiệp vụ và Scrum board với các milestone MVP, Beta, Final Presentation. Mã nguồn được đưa vào nhánh tính năng và hợp nhất qua pull request.
+
+\subsubsection{Kết quả triển khai theo giai đoạn}
+\begin{table}[H]
+\centering
+\caption{Các giai đoạn triển khai}
+\label{tab:phases}
+\small
+\begin{tabularx}{\textwidth}{|p{3.4cm}|L|L|}
+\hline
+\thead{Giai đoạn} & \thead{Công việc} & \thead{Sản phẩm bàn giao}\\\hline
+Assignment 1 & Lập GitHub Org, Wiki, Scrum board; nghiên cứu thị trường, Business Model Canvas, MVP, User Flows, design system ban đầu & Wiki 5 trang, Design-System.md\\\hline
+Chuyển hướng người cao tuổi & Viết lại phạm vi, nguyên tắc dễ nhìn -- dễ chạm -- dễ nghe; prototype web, landing page, case study & Kế hoạch chuyển hướng, bản demo web\\\hline
+Mốc 1 & Ứng dụng Android Kotlin + Room: ghi nhận, mục tiêu, lịch sử, cài đặt, giọng đọc, lời nhắc hằng ngày & APK chạy không cần mạng\\\hline
+Mốc 2 & Supabase: đăng nhập ẩn danh, bảng, RPC, ghép nối, chia sẻ lịch sử, quyền đổi mục tiêu & Migration \texttt{family.sql}, màn hình chia sẻ và theo dõi\\\hline
+Mốc 3 & Lời nhắc từ người nhà: gửi ngay, hẹn giờ, hủy, đã mở, tắt nhắc; kéo nền 5 phút, báo thức chính xác & Migration \texttt{family\_reminders.sql}, màn hình lời nhắc\\\hline
+Triển khai cloud & Project Supabase Cloud (Singapore), bản release HTTPS, GitHub Action giữ project hoạt động & \texttt{apk/HydraTracker.apk} (khoảng 1,3~MB)\\\hline
+\end{tabularx}
+\end{table}
+
+\subsubsection{Tích hợp và đóng gói sản phẩm}
+\begin{itemize}
+  \item Mã nguồn: thư mục \texttt{android/} (khoảng 2.600 dòng Kotlin và SQL tính cả migration), \texttt{supabase/} (cấu hình và 3 migration).
+  \item Bản cài: \texttt{apk/HydraTracker.apk}, cài trực tiếp trên Android 8.0 trở lên, kết nối sẵn máy chủ cloud.
+  \item Hướng dẫn build và cấu hình máy chủ: \texttt{android/README.md}.
+\end{itemize}
+
+\subsection{Kết quả hiện thực ứng dụng}
+\subsubsection{Chế độ người dùng chính}
+\shots{today.jpg}{Hôm nay -- chưa ghi}{after_log.jpg}{Sau khi ghi, có Hoàn tác}{goal.jpg}{Đạt mục tiêu}
+\caption{Màn hình Hôm nay và phản hồi khi ghi nhận}\label{fig:res-today}\end{figure}
+
+\shots{supplement.jpg}{Thuốc bổ -- Đã dùng}{history.jpg}{Lịch sử theo ngày}{edit.jpg}{Sửa, xóa lần ghi}
+\caption{Ghi thuốc bổ và quản lý lịch sử}\label{fig:res-history}\end{figure}
+
+\shots{settings.jpg}{Cài đặt -- mục tiêu ml/ly}{settings2.jpg}{Giọng đọc, giờ nhắc}{reminder.jpg}{Lời nhắc hằng ngày}
+\caption{Cài đặt và lời nhắc hằng ngày}\label{fig:res-settings}\end{figure}
+
+\subsubsection{Chia sẻ với người nhà}
+\shots{invite.jpg}{Cha mẹ tạo mã}{join.jpg}{Người nhà nhập mã}{pending.jpg}{Yêu cầu chờ duyệt}
+\caption{Ghép nối bằng mã 6 số}\label{fig:res-pair}\end{figure}
+
+\shots{active.jpg}{Đã chấp nhận, cấp quyền}{following.jpg}{Danh sách đang theo dõi}{remote.jpg}{Lịch sử nước người thân}
+\caption{Quyền và lịch sử được chia sẻ}\label{fig:res-share}\end{figure}
+
+\subsubsection{Lời nhắc từ người nhà}
+\shots{send_form.jpg}{Người nhà soạn lời nhắc}{shade.jpg}{Thông báo trên máy cha mẹ}{today_banner.jpg}{Banner trên Hôm nay}
+\caption{Gửi và nhận lời nhắc}\label{fig:res-remind}\end{figure}
+
+\shots{note.jpg}{Mở lời nhắc, đọc to}{sent_list.jpg}{Trạng thái đã gửi / đã mở}{stop_confirm.jpg}{Xác nhận ngừng chia sẻ}
+\caption{Mở lời nhắc, theo dõi trạng thái và ngừng chia sẻ}\label{fig:res-note}\end{figure}
+
+\subsection{Kiểm thử và đánh giá}
+\subsubsection{Phương pháp và môi trường kiểm thử}
+\begin{itemize}
+  \item \textbf{Thiết bị:} Android Emulator (Medium Phone, Android 16, 1080$\times$2400, 420 dpi), hai máy ảo chạy song song cho vai cha mẹ và người nhà.
+  \item \textbf{Máy chủ:} Supabase cục bộ (Docker) trong giai đoạn phát triển; Supabase Cloud cho bản release.
+  \item \textbf{Công cụ:} Android Lint, JUnit, script gọi RPC bằng \texttt{curl} với nhiều người dùng giả, script điều khiển giao diện qua \texttt{adb} và \texttt{uiautomator} kèm chụp màn hình, quay màn hình bằng \texttt{screenrecord}.
+\end{itemize}
+
+\subsubsection{Kiểm tra tĩnh mã nguồn}
+Android Lint chạy trên bản debug với cấu hình mặc định: \textbf{0 lỗi}. Lint từng phát hiện thuộc tính \texttt{windowLightNavigationBar} không hỗ trợ ở API 26; nhóm chuyển việc tô màu thanh hệ thống sang \texttt{enableEdgeToEdge}. Bộ kiểm tra bảo mật của Supabase (\texttt{db advisors}) được chạy trên project cloud; cảnh báo về \texttt{search\_path} của hàm phụ đã được xử lý bằng migration riêng, cảnh báo còn lại (hàm \texttt{SECURITY DEFINER} gọi được từ người dùng đã đăng nhập) là thiết kế có chủ đích.
+
+\subsubsection{Kiểm thử đơn vị}
+\begin{table}[H]
+\centering
+\caption{Kiểm thử đơn vị (\texttt{LogicTest.kt})}
+\label{tab:unit}
+\small
+\begin{tabularx}{\textwidth}{|p{6.3cm}|L|c|}
+\hline
+\thead{Ca kiểm thử} & \thead{Nội dung kiểm tra} & \thead{Kết quả}\\\hline
+{\scriptsize\texttt{goalConversionFromSpec}} & 1.500~ml = 7,5 ly; nhập ``7,5'' hoặc ``7.5'' ly ra 1.500~ml; định dạng 1.500 và 7,5 & Đạt\\\hline
+{\scriptsize\texttt{totalsUseCupAtEntryAndOnlyWaterFills}} & Tổng dùng dung tích ly lúc ghi; chỉ nước làm đầy ly; mức ly tối đa 100\% & Đạt\\\hline
+{\scriptsize\texttt{celebrationOnlyWhenCrossingOncePerDay}} & Chỉ chúc mừng khi lần ghi vượt mục tiêu và chưa chúc mừng hôm đó & Đạt\\\hline
+{\scriptsize\texttt{vietnameseSpeech}} & Câu đọc tiếng Việt cho số ly lẻ, mục tiêu, trường hợp chưa ghi & Đạt\\\hline
+{\scriptsize\texttt{datesAndTimes}} & Định dạng ``Thứ Bảy, 12 tháng 12'', giờ HH:MM, kiểm tra giờ hợp lệ & Đạt\\\hline
+\end{tabularx}
+\end{table}
+
+\subsubsection{Kiểm thử cơ sở dữ liệu và phân quyền}
+Hai script gọi RPC trực tiếp với 3--5 người dùng ẩn danh giả lập (cha mẹ, người nhà, người lạ) kiểm tra:
+\begin{itemize}
+  \item Người lạ không đọc được lịch sử, không đổi được mục tiêu, không gửi hay hủy được lời nhắc của kết nối không thuộc về mình.
+  \item Truy vấn thẳng vào bảng bằng khóa \texttt{anon} hoặc token người dùng đều trả về danh sách rỗng.
+  \item Mã ghép nối hết hạn sau 5 phút, không dùng lại được; lần thử thứ 6 trong 5 phút bị chặn.
+  \item Người nhà không có quyền thì \texttt{set\_goal} bị từ chối; có quyền thì đổi được và xung đột được phát hiện qua \texttt{expected}.
+  \item Lời nhắc thứ 11 trong một giờ bị chặn; tắt lời nhắc hoặc ngừng chia sẻ hủy mọi lời nhắc đang chờ.
+\end{itemize}
+
+\subsubsection{Kiểm thử chấp nhận nội bộ trên hai thiết bị}
+Nhóm chạy kịch bản đầu cuối trên hai máy ảo song song, một máy vai cha mẹ và một máy vai người nhà, hai bên trao đổi mã ghép nối và các tín hiệu qua tệp chung; toàn bộ quá trình được quay màn hình.
+
+\begin{table}[H]
+\centering
+\caption{Tổng hợp kết quả kiểm thử đầu cuối}
+\label{tab:e2e}
+\small
+\begin{tabularx}{\textwidth}{|p{2.8cm}|L|c|}
+\hline
+\thead{Vai} & \thead{Các bước chính} & \thead{Kết quả}\\\hline
+Cha mẹ & Trạng thái rỗng; ghi và hoàn tác; ghi nước, sữa, thuốc bổ; sửa và xóa lịch sử; đổi mục tiêu ml/ly; đổi dung tích ly; bật/tắt giọng; lời nhắc hằng ngày từ thông báo; chúc mừng một lần; tạo mã, chấp nhận, cấp quyền; nhận mục tiêu mới; nhận lời nhắc gửi ngay và hẹn giờ khi app chạy nền; tắt lời nhắc; ngừng chia sẻ & 31/31 đạt\\\hline
+Người nhà & Chữ lớn 1,3 lần trên 3 màn hình; ghi nước; gửi yêu cầu; xem lịch sử; đổi mục tiêu 1.600~ml; gửi ngay, hẹn giờ, hủy; thấy ``Đã mở lúc''; thấy lời nhắc bị tắt và chia sẻ bị ngừng & 19/22 đạt\\\hline
+\end{tabularx}
+\end{table}
+Ba bước chưa đạt ở vai người nhà: (1) giờ hẹn hiển thị lệch 1 phút -- lỗi thật, đã sửa; (2) một lần hệ thống báo ``ứng dụng không phản hồi'' khi máy ảo đang tự cập nhật Play Store, luồng chính của ứng dụng lúc đó rảnh nên được đánh giá là do máy ảo; (3) người nhà không thấy các lần ghi trước khi kết nối -- đúng thiết kế riêng tư (BR-03, NFR-06).
+
+\subsubsection{Lỗi phát hiện và cách khắc phục}
+\begin{longtable}{|c|p{6cm}|p{7cm}|}
+\caption{Các lỗi tiêu biểu đã phát hiện và sửa}\label{tab:bugs}\\
+\hline
+\thead{\#} & \thead{Lỗi} & \thead{Cách khắc phục}\\\hline
+\endfirsthead
+\hline \thead{\#} & \thead{Lỗi (tiếp)} & \thead{Cách khắc phục}\\\hline \endhead
+1 & Wi-Fi có trang đăng nhập trả HTML, ứng dụng lỗi khi đọc JSON & Bắt lỗi phân tích, báo ``Chưa kết nối được máy chủ''\\\hline
+2 & Hiệu ứng chúc mừng phát lại khi quay về Hôm nay & Cờ \texttt{celebratePending} chỉ bật khi lần ghi vượt mục tiêu\\\hline
+3 & Refresh token hỏng khiến ứng dụng mất kết nối vĩnh viễn & Token lưu riêng, loại khỏi sao lưu; làm mới thất bại thì đăng ký lại\\\hline
+4 & Hai luồng cùng làm mới phiên có thể làm mất toàn bộ kết nối & Khóa \texttt{Mutex} dùng chung toàn tiến trình\\\hline
+5 & Phiên còn hạn nhưng người dùng đã bị xóa gây lỗi khóa ngoại hiện thô & \texttt{\_actor()} trả PT401, ứng dụng ẩn lỗi SQL\\\hline
+6 & Hai máy cùng sửa mục tiêu ghi đè lẫn nhau & Tham số \texttt{expected} và thông báo xung đột\\\hline
+7 & Thông báo lời nhắc hiện lặp mỗi lần làm mới & Cập nhật tập id đồng bộ, mỗi id chỉ hiện một lần\\\hline
+8 & Mở lời nhắc khi mất mạng: bên gửi không thấy ``đã mở'' & Lưu tập ``opened'' trên máy, gửi lại tới khi máy chủ xác nhận\\\hline
+9 & ``Gửi ngay'' không giới hạn, có thể làm phiền & Tối đa 10 lời nhắc / giờ và 20 lời nhắc chờ\\\hline
+10 & Lời nhắc bị hủy vẫn còn trên thanh thông báo & Gỡ cả báo thức và thông báo đang hiện\\\hline
+11 & Giờ hẹn hiển thị lệch 1 phút (độ lệch đồng hồ) & Quy đổi ngược về giờ máy, làm tròn phút\\\hline
+12 & Lời nhắc hẹn giờ trễ tới 47 giây; kéo nền 15 phút & Báo thức chính xác; kéo nền 5 phút; đo lại: đến lúc 23:24:59 cho giờ hẹn 23:25\\\hline
+13 & Lời nhắc uống sữa không có nút ghi sữa; ngừng chia sẻ không hỏi lại & Thêm nút ``Ghi sữa''; thêm bước xác nhận\\\hline
+\end{longtable}
+
+\subsubsection{Kiểm thử trên máy chủ cloud}
+Sau khi chuyển sang Supabase Cloud, bản release được cài mới trên máy ảo và chạy nhanh luồng chính với một người nhà giả lập: tạo mã $\rightarrow$ gửi yêu cầu $\rightarrow$ chấp nhận $\rightarrow$ gửi lời nhắc $\rightarrow$ thông báo hiện trên máy $\rightarrow$ mở lời nhắc $\rightarrow$ máy chủ ghi nhận trạng thái ``đã mở''. Tất cả các bước đều đạt.
+
+\subsubsection{Hạn chế của quá trình kiểm thử}
+\begin{itemize}
+  \item Chưa kiểm thử trên điện thoại thật và qua mạng di động; chưa thử trên các hãng có cơ chế tắt ứng dụng nền mạnh.
+  \item Chưa thử với người cao tuổi thật; tiêu chí ``80\% người tham gia tự hoàn thành ba việc chính'' trong kế hoạch chưa được đo.
+  \item Âm thanh TextToSpeech được xác nhận qua nhật ký hệ thống, không ghi được vào video quay màn hình.
+\end{itemize}
+
+\subsection{Kết luận và hướng phát triển}
+\subsubsection{Kết luận}
+Nhóm đã xây dựng hoàn chỉnh Hydra Tracker theo ba mốc đề ra: một ứng dụng Android nhẹ, chạy không cần mạng, cho phép người cao tuổi ghi nước, sữa, thuốc bổ theo ly, xem và nghe tiến độ bằng tiếng Việt; cùng với cơ chế chia sẻ có kiểm soát cho người nhà, gồm xem lịch sử, điều chỉnh mục tiêu và gửi lời nhắc có xác nhận đã mở. Máy chủ Supabase được thiết kế theo hướng ``mọi truy cập qua RPC có kiểm tra quyền'' và đã chạy trên cloud. Quá trình kiểm thử tự động và đầu cuối phát hiện và khắc phục 13 lỗi tiêu biểu trước khi đóng gói.
+
+Qua đề tài, nhóm rút ra: thiết kế cho người cao tuổi đòi hỏi tối giản từ nghiệp vụ (ly thay ml, bỏ công thức tính mục tiêu) chứ không chỉ phóng to giao diện; các tính năng ``chạy nền'' trên Android cần kiểm thử thực tế vì hành vi phụ thuộc chính sách hệ điều hành.
+
+\subsubsection{Hướng phát triển}
+\begin{itemize}
+  \item Thông báo đẩy bằng FCM để lời nhắc ``gửi ngay'' đến tức thì khi ứng dụng đóng.
+  \item Tính năng ``Tôi uống chưa?'': nghe lại lần ghi gần nhất, các lựa chọn Chưa chắc, Nhắc sau ngay trên lời nhắc.
+  \item Nhiều giờ nhắc trong ngày, khung giờ yên lặng; lời nhắc do người nhà tự thu âm.
+  \item Widget màn hình chính, đồng bộ Health Connect; phiên bản iOS.
+  \item Biểu đồ tuần cho người nhà; báo cho người nhà khi cha mẹ ghi ít bất thường (có sự đồng ý).
+  \item Thử nghiệm với 5--8 người cao tuổi và người nhà, đo tỉ lệ hoàn thành tác vụ và điều chỉnh theo phản hồi.
+\end{itemize}

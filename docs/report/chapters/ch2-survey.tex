@@ -1,0 +1,124 @@
+\section{Khảo sát và phân tích các sản phẩm liên quan}
+\label{sec:survey}
+
+\subsection{Khảo sát sản phẩm liên quan}
+Nhóm khảo sát các ứng dụng theo dõi uống nước được nhắc đến nhiều trong các bài tổng hợp năm 2026~\cite{nutrola,techtimes} và trên cửa hàng ứng dụng. Thông tin về tính năng và giá lấy từ trang giới thiệu chính thức hoặc bài đánh giá tại thời điểm khảo sát (12/2026) và có thể thay đổi.
+
+\begin{table}[H]
+\centering
+\caption{Các ứng dụng theo dõi uống nước nổi bật}
+\label{tab:competitors}
+\small
+\begin{tabularx}{\textwidth}{|p{2.5cm}|p{1.7cm}|L|L|}
+\hline
+\thead{Ứng dụng} & \thead{Nền tảng} & \thead{Điểm nổi bật} & \thead{Hạn chế với người cao tuổi}\\\hline
+WaterMinder~\cite{waterminder} & iOS, Android & Giao diện sạch, hình nhân vật được đổ đầy nước; nhắc nhở, nhiều loại đồ uống; được đánh giá cao nhiều năm. Có gói Premium trả phí theo tháng hoặc năm~\cite{nutrola}. & Đơn vị ml/oz, nhiều tùy chọn và biểu đồ; tính năng chia sẻ với bạn bè nhưng không có cơ chế người nhà gửi lời nhắc; tiếng Anh.\\\hline
+Waterllama~\cite{waterllama} & iOS & Thiết kế và hoạt ảnh được đánh giá cao, widget, hơn 40 loại đồ uống, thử thách theo chủ đề~\cite{nutrola}. & Chỉ có trên iOS; nhiều tính năng nằm trong gói trả phí; game hóa không phù hợp người mắt yếu.\\\hline
+Plant Nanny & iOS, Android & Game hóa: mỗi ly nước nuôi một chậu cây ảo; hình minh họa dễ thương, thu hút người trẻ. & Tương tác nhiều (chăm cây, đổi chậu), có quảng cáo ở bản miễn phí; mục tiêu chính là uống nước dễ bị lấn át.\\\hline
+Hydro Coach & Android, iOS & Tính mục tiêu chi tiết, thống kê theo tuần/tháng; được ưa chuộng trên Android~\cite{techtimes}. & Nhiều số liệu, biểu đồ; bản miễn phí giới hạn tích hợp; không có giọng đọc tiếng Việt.\\\hline
+Water Drink Reminder (Leap Fitness) & Android, iOS & Rất phổ biến trên Google Play; nhắc theo chu kỳ, nhiều loại cốc. & Quảng cáo toàn màn hình khi ghi nhận; thao tác qua nhiều lớp; chữ nhỏ.\\\hline
+BeWet & Android & Khoảng 2,6 triệu lượt tải, điểm 4,67 (theo số liệu bên thứ ba)~\cite{bewet}; nhắc nhở và ghi nhanh. & Hướng tới người trẻ; không có kết nối gia đình; không đọc to.\\\hline
+\end{tabularx}
+\end{table}
+
+\paragraph{Nhận xét chung.} Các ứng dụng hàng đầu cạnh tranh nhau ở thiết kế đẹp, game hóa, widget và thống kê, và đều nhắm tới người trẻ, người tập thể thao. Không ứng dụng nào trong khảo sát kết hợp đồng thời: (1) ghi theo ly với chữ và nút lớn, (2) đọc to bằng tiếng Việt, (3) người nhà theo dõi và gửi lời nhắc có xác nhận đã mở. Đây là khoảng trống Hydra Tracker hướng tới. Bảng~\ref{tab:features} so sánh theo các tiêu chí quan trọng với người cao tuổi.
+
+\begin{table}[H]
+\centering
+\caption{So sánh tính năng theo tiêu chí dành cho người cao tuổi}
+\label{tab:features}
+\small
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\thead{Tiêu chí} & \thead{WaterMinder} & \thead{Waterllama} & \thead{Plant Nanny} & \thead{Hydro Coach} & \thead{Hydra Tracker}\\\hline
+Ghi một chạm từ màn hình chính & Có & Có & -- & -- & \textbf{Có}\\
+Đơn vị ``ly'' mặc định & Không & Không & Không & Không & \textbf{Có}\\
+Đọc to tổng trong ngày & Không & Không & Không & Không & \textbf{Có}\\
+Người nhà xem tiến độ & Bạn bè & Không & Không & Không & \textbf{Có}\\
+Người nhà gửi lời nhắc & Không & Không & Không & Không & \textbf{Có}\\
+Không quảng cáo & Có & Có & Bản trả phí & Bản trả phí & \textbf{Có}\\
+Ghi sữa, thuốc bổ & Có (đồ uống) & Có (đồ uống) & Không & Có (đồ uống) & \textbf{Có}\\
+Chạy không cần mạng & Có & Có & Có & Có & \textbf{Có}\\\hline
+\end{tabular}
+\end{table}
+{\footnotesize Ghi chú: ``--'' là nhóm chưa xác minh được. Đánh giá dựa trên mô tả công khai và bài đánh giá~\cite{nutrola,techtimes,waterminder,waterllama}; nhóm chưa thử đủ mọi gói trả phí, nên một số ô có thể chưa phản ánh phiên bản mới nhất.}
+
+\subsubsection{Phân tích SWOT}
+\begin{table}[H]
+\centering
+\caption{Phân tích SWOT của Hydra Tracker}
+\label{tab:swot}
+\small
+\begin{tabularx}{\textwidth}{|p{2.6cm}|L|}
+\hline
+\thead{Yếu tố} & \thead{Nội dung}\\\hline
+\textbf{S -- Điểm mạnh} &
+\begin{itemize}[leftmargin=*,nosep]
+\item Thiết kế riêng cho người cao tuổi: đơn vị ly, chữ và nút lớn, tương phản cao, bố cục tự xếp dọc khi phóng to chữ.
+\item Giọng đọc tiếng Việt có sẵn trên máy, dùng được khi mất mạng.
+\item Kết nối gia đình: người nhà xem lịch sử, đổi mục tiêu khi được phép, gửi lời nhắc ngay hoặc hẹn giờ và biết đã mở.
+\item Riêng tư: dữ liệu ở trên máy, chỉ chia sẻ nước sau khi cha mẹ chấp nhận; không quảng cáo; APK nhẹ (khoảng 1,3~MB).
+\end{itemize}\\\hline
+\textbf{W -- Điểm yếu} &
+\begin{itemize}[leftmargin=*,nosep]
+\item Chỉ có trên Android; chưa có widget và đồng bộ Health Connect.
+\item Không dùng dịch vụ push (FCM): khi app đóng, lời nhắc ``gửi ngay'' đến trong khoảng 5 phút thay vì tức thì.
+\item Chưa kiểm thử với người cao tuổi thật ở quy mô lớn.
+\end{itemize}\\\hline
+\textbf{O -- Cơ hội} &
+\begin{itemize}[leftmargin=*,nosep]
+\item Dân số Việt Nam đang già hóa; nhiều gia đình có cha mẹ sống xa con cái.
+\item Các ứng dụng lớn bỏ ngỏ phân khúc người cao tuổi và kết nối gia đình.
+\item Có thể mở rộng sang nhắc uống thuốc, đo huyết áp, hợp tác với phòng khám, viện dưỡng lão.
+\end{itemize}\\\hline
+\textbf{T -- Thách thức} &
+\begin{itemize}[leftmargin=*,nosep]
+\item Người cao tuổi ít quen cài đặt ứng dụng, cấp quyền thông báo.
+\item Hệ điều hành ngày càng siết thông báo và chạy nền; một số hãng điện thoại tắt app chạy nền mạnh tay.
+\item Rủi ro bị hiểu là lời khuyên y tế; cần nói rõ ứng dụng chỉ hỗ trợ ghi nhận.
+\end{itemize}\\\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Người dùng mục tiêu}
+\begin{table}[H]
+\centering
+\caption{Chân dung người dùng mục tiêu}
+\label{tab:personas}
+\small
+\begin{tabularx}{\textwidth}{|p{2.6cm}|L|L|}
+\hline
+ & \thead{Bà Nguyễn Thị Lan (người dùng chính)} & \thead{Chị Trần Thu Linh (người nhà)}\\\hline
+Tuổi, hoàn cảnh & 72 tuổi, nghỉ hưu, sống cùng chồng ở quê; mắt kém, dùng điện thoại Android cỡ chữ lớn. & 38 tuổi, nhân viên văn phòng ở TP.HCM, cách cha mẹ hơn 300~km.\\\hline
+Thói quen & Uống trà buổi sáng, ít uống nước lọc vì không thấy khát; mỗi tối uống sữa. & Gọi điện cho mẹ vài lần mỗi tuần, hay nhắc uống nước và thuốc bổ.\\\hline
+Khó khăn & Không nhớ đã uống bao nhiêu; ứng dụng hiện có chữ nhỏ, tiếng Anh, đơn vị ml khó hình dung. & Không biết mẹ uống đủ chưa; gọi nhắc nhiều lần làm mẹ phiền.\\\hline
+Kỳ vọng & Một nút to ``Nước'', chọn 1/2/3 ly, máy đọc cho nghe hôm nay đã uống bao nhiêu. & Xem nhanh lượng nước của mẹ, đặt mục tiêu theo lời bác sĩ, gửi lời nhắc đúng giờ và biết mẹ đã xem.\\\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Điểm khác biệt của sản phẩm (USP)}
+\begin{enumerate}
+  \item \textbf{Nghĩ theo ly, không theo ml.} Mọi con số hiển thị bằng ly kèm ml quy đổi; mục tiêu nhập ở đơn vị nào cũng tự đổi sang đơn vị kia (chấp nhận dấu phẩy hoặc dấu chấm thập phân).
+  \item \textbf{Nghe được tiến độ.} Chạm vào thẻ tổng để nghe câu như ``Hôm nay đã ghi năm ly nước. Mục tiêu bảy ly rưỡi nước'' bằng giọng tiếng Việt.
+  \item \textbf{Người nhà nhắc từ xa, có xác nhận.} Lời nhắc của con cháu hiện thành thông báo, máy tự đọc to khi mở; bên gửi thấy ``Đã mở lúc 22:42''. Cha mẹ luôn giữ quyền tắt lời nhắc hoặc ngừng chia sẻ.
+  \item \textbf{Riêng tư và nhẹ.} Không cần tài khoản, email hay mật khẩu; chỉ chia sẻ dữ liệu nước sau khi đồng ý; APK khoảng 1,3~MB, không quảng cáo.
+\end{enumerate}
+
+\subsection{Phạm vi}
+\subsubsection{Trong phạm vi}
+\begin{itemize}
+  \item Ghi nhận nước, sữa (theo ly) và thuốc bổ (đánh dấu đã dùng); hoàn tác; sửa và xóa trong lịch sử.
+  \item Mục tiêu nước hằng ngày (tùy chọn), dung tích ly tùy chỉnh, hình ly đầy theo tiến độ, chúc mừng một lần mỗi ngày.
+  \item Giọng đọc tiếng Việt bật/tắt; lời nhắc hằng ngày theo giờ chọn.
+  \item Chia sẻ với người nhà: mã ghép nối, chấp nhận/từ chối, quyền đổi mục tiêu, xem lịch sử nước.
+  \item Lời nhắc từ người nhà: gửi ngay, hẹn giờ, hủy, trạng thái đã mở, quyền tắt lời nhắc.
+\end{itemize}
+\subsubsection{Ngoài phạm vi}
+\begin{itemize}
+  \item Tính mục tiêu theo cân nặng, vận động, thời tiết; khuyến nghị y tế.
+  \item Biểu đồ dài hạn, chuỗi ngày, huy hiệu, bảng xếp hạng.
+  \item Widget, đồng hồ thông minh, đồng bộ Health Connect / Apple Health; phiên bản iOS.
+  \item Thông báo đẩy qua FCM; đăng nhập bằng email hoặc số điện thoại; sao lưu và khôi phục sang máy mới.
+\end{itemize}
+\clearpage

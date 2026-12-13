@@ -16,3 +16,16 @@ build/
 .env
 .env.local
 
+
+# Android
+android/local.properties
+android/.gradle/
+android/.kotlin/
+*.apk
+*.jks
+keystore.properties
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
+!apk/HydraTracker.apk
